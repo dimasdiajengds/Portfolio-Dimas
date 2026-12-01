@@ -88,6 +88,8 @@ function buildMobileWavePath(count: number) {
  */
 export function ExperienceTimeline({ experiences }: ExperienceTimelineProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const desktopCardsRef = useRef<HTMLDivElement | null>(null);
+  const mobileCardsRef = useRef<HTMLDivElement | null>(null);
   const desktopFillPathRef = useRef<SVGPathElement | null>(null);
   const desktopHaloPathRef = useRef<SVGPathElement | null>(null);
   const mobileFillPathRef = useRef<SVGPathElement | null>(null);
@@ -110,6 +112,7 @@ export function ExperienceTimeline({ experiences }: ExperienceTimelineProps) {
   const targetProgressRef = useRef(0);
   const minOverrideRef = useRef(0);
   const rafIdRef = useRef<number | null>(null);
+  const lastFrameTimeRef = useRef(0);
 
   useEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -168,9 +171,11 @@ export function ExperienceTimeline({ experiences }: ExperienceTimelineProps) {
     const syncPathStroke = (el: SVGPathElement | null, p: number) => {
       if (!el) return;
       if (p <= 0.002) {
-        el.style.strokeDashoffset = '1.05';
+        el.style.visibility = 'hidden';
         el.style.opacity = '0';
+        el.style.strokeDashoffset = '1';
       } else {
+        el.style.visibility = 'visible';
         el.style.opacity = '1';
         el.style.strokeDashoffset = `${Math.max(0, 1 - p).toFixed(4)}`;
       }
@@ -185,7 +190,7 @@ export function ExperienceTimeline({ experiences }: ExperienceTimelineProps) {
 
       let nextRevealed = 0;
       for (let i = 0; i < nodeFractions.length; i += 1) {
-        if (p >= nodeFractions[i] - 0.015) {
+        if (p >= nodeFractions[i] - 0.02) {
           nextRevealed = i + 1;
         }
       }
@@ -196,24 +201,29 @@ export function ExperienceTimeline({ experiences }: ExperienceTimelineProps) {
       }
     };
 
-    const tick = () => {
+    const tick = (now: number) => {
       const target = Math.max(targetProgressRef.current, minOverrideRef.current);
       const diff = target - currentProgressRef.current;
 
-      if (Math.abs(diff) < 0.0012) {
+      if (Math.abs(diff) < 0.0008) {
         currentProgressRef.current = target;
         applyProgress(target);
         rafIdRef.current = null;
         return;
       }
 
-      currentProgressRef.current += diff * 0.14;
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameTimeRef.current) / 1000));
+      lastFrameTimeRef.current = now;
+      // Balanced smooth glide (~0.071 per 60fps frame): noticeably smoother than instant, quick enough to complete on arrival
+      const alpha = 1 - Math.exp(-4.4 * dt);
+      currentProgressRef.current += diff * alpha;
       applyProgress(currentProgressRef.current);
       rafIdRef.current = window.requestAnimationFrame(tick);
     };
 
     const kickLoop = () => {
       if (rafIdRef.current === null) {
+        lastFrameTimeRef.current = performance.now();
         rafIdRef.current = window.requestAnimationFrame(tick);
       }
     };
@@ -223,18 +233,29 @@ export function ExperienceTimeline({ experiences }: ExperienceTimelineProps) {
         applyProgress(1);
         return;
       }
-      const el = containerRef.current;
-      if (!el) return;
-      const rect = el.getBoundingClientRect();
+
+      // Measure against the timeline description cards so animation begins only once the user reaches the text itself
+      const isDesktopVisible =
+        desktopCardsRef.current !== null && desktopCardsRef.current.getClientRects().length > 0;
+      const cardsEl = isDesktopVisible
+        ? desktopCardsRef.current
+        : mobileCardsRef.current && mobileCardsRef.current.getClientRects().length > 0
+          ? mobileCardsRef.current
+          : containerRef.current;
+      if (!cardsEl) return;
+
+      const rect = cardsEl.getBoundingClientRect();
       const vh = window.innerHeight || 800;
 
-      // Start sweeping in as the section enters the lower viewport; complete smoothly when comfortably centered
-      const startTop = vh * 0.88;
-      const endTop = vh * 0.28;
+      // Start smoothly once cards enter the lower viewport (vh * 0.78), complete 100% by the time section sits framed on screen (vh * 0.50)
+      const startTop = vh * 0.78;
+      const endTop = isDesktopVisible ? vh * 0.5 : vh * 0.78 - Math.max(240, rect.height * 0.55);
       const raw = (startTop - rect.top) / Math.max(1, startTop - endTop);
-      const clamped = Math.max(0, Math.min(1, raw));
+      const atPageBottom =
+        window.scrollY + vh >= document.documentElement.scrollHeight - 24;
+      const clamped = atPageBottom ? 1 : Math.max(0, Math.min(1, raw));
 
-      // Clear manual minimum override once user scrolls back near the top above timeline
+      // Clear manual minimum override once user scrolls back above the work descriptions
       if (clamped < 0.04) {
         minOverrideRef.current = 0;
         setSelectedIdx(null);
@@ -273,6 +294,7 @@ export function ExperienceTimeline({ experiences }: ExperienceTimelineProps) {
           mobileFillPathRef.current,
         ]) {
           if (el) {
+            el.style.visibility = 'visible';
             el.style.opacity = '1';
             el.style.strokeDashoffset = offsetStr;
           }
@@ -326,7 +348,7 @@ export function ExperienceTimeline({ experiences }: ExperienceTimelineProps) {
               d={desktopPathD}
               fill="none"
               stroke="url(#timelineTrackFade)"
-              strokeWidth="1.75"
+              strokeWidth="2.5"
               strokeLinecap="round"
             />
 
@@ -337,9 +359,14 @@ export function ExperienceTimeline({ experiences }: ExperienceTimelineProps) {
               pathLength={1}
               fill="none"
               stroke="rgba(255, 255, 255, 0.18)"
-              strokeWidth="6"
+              strokeWidth="9.5"
               strokeLinecap="round"
-              style={{ strokeDasharray: 1, strokeDashoffset: 1.05, opacity: 0 }}
+              style={{
+                strokeDasharray: '1 10',
+                strokeDashoffset: 1,
+                opacity: 0,
+                visibility: 'hidden',
+              }}
             />
 
             {/* Main illuminated scroll-filling wavy line */}
@@ -349,9 +376,14 @@ export function ExperienceTimeline({ experiences }: ExperienceTimelineProps) {
               pathLength={1}
               fill="none"
               stroke="url(#timelineFillFade)"
-              strokeWidth="2.2"
+              strokeWidth="3.6"
               strokeLinecap="round"
-              style={{ strokeDasharray: 1, strokeDashoffset: 1.05, opacity: 0 }}
+              style={{
+                strokeDasharray: '1 10',
+                strokeDashoffset: 1,
+                opacity: 0,
+                visibility: 'hidden',
+              }}
             />
           </svg>
 
@@ -386,7 +418,7 @@ export function ExperienceTimeline({ experiences }: ExperienceTimelineProps) {
                 />
                 {/* Node Ring */}
                 <span
-                  className={`relative flex items-center justify-center rounded-full border transition-all duration-500 ${isSpotlight
+                  className={`relative flex items-center justify-center rounded-full border-2 transition-all duration-700 ${isSpotlight
                       ? 'w-6 h-6 bg-white border-white shadow-[0_0_24px_rgba(255,255,255,0.45)] scale-105'
                       : isReached
                         ? 'w-5 h-5 bg-[#0A0A0A] border-white/85 group-hover:border-white group-hover:scale-110'
@@ -409,6 +441,7 @@ export function ExperienceTimeline({ experiences }: ExperienceTimelineProps) {
 
         {/* Progressive Work Cards aligned beneath each Wave Point */}
         <div
+          ref={desktopCardsRef}
           className="grid gap-5 xl:gap-7 mt-4"
           style={{ gridTemplateColumns: `repeat(${Math.max(1, count)}, minmax(0, 1fr))` }}
         >
@@ -473,9 +506,8 @@ export function ExperienceTimeline({ experiences }: ExperienceTimelineProps) {
             <path
               d={mobilePathD}
               fill="none"
-              stroke="rgba(255, 255, 255, 0.16)"
-              strokeWidth="1.5"
-              vectorEffect="non-scaling-stroke"
+              stroke="rgba(255, 255, 255, 0.18)"
+              strokeWidth="2.25"
             />
             <path
               ref={mobileFillPathRef}
@@ -483,15 +515,19 @@ export function ExperienceTimeline({ experiences }: ExperienceTimelineProps) {
               pathLength={1}
               fill="none"
               stroke="#FFFFFF"
-              strokeWidth="2"
+              strokeWidth="3.25"
               strokeLinecap="round"
-              vectorEffect="non-scaling-stroke"
-              style={{ strokeDasharray: 1, strokeDashoffset: 1.05, opacity: 0 }}
+              style={{
+                strokeDasharray: '1 10',
+                strokeDashoffset: 1,
+                opacity: 0,
+                visibility: 'hidden',
+              }}
             />
           </svg>
         </div>
 
-        <div className="space-y-10">
+        <div ref={mobileCardsRef} className="space-y-10">
           {experiences.map((exp, idx) => {
             const isReached = reducedMotion || idx < revealedCount;
             const isSpotlight = isReached && activeIdx === idx;
@@ -504,7 +540,7 @@ export function ExperienceTimeline({ experiences }: ExperienceTimelineProps) {
                 {/* Node aligned on vertical spine */}
                 <span
                   aria-hidden="true"
-                  className={`absolute -left-9 top-1.5 -translate-x-1/2 flex items-center justify-center rounded-full border transition-all duration-500 ${isSpotlight
+                  className={`absolute -left-9 top-1.5 -translate-x-1/2 flex items-center justify-center rounded-full border-2 transition-all duration-700 ${isSpotlight
                       ? 'w-5 h-5 bg-white border-white shadow-[0_0_16px_rgba(255,255,255,0.4)]'
                       : isReached
                         ? 'w-4 h-4 bg-[#0A0A0A] border-white/85'

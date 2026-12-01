@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { PROFILE } from '@/data/profile';
 
 type SocialId = (typeof PROFILE.headerSocials)[number]['id'];
@@ -28,38 +28,48 @@ function SolidSocialIcon({ id }: { id: SocialId }) {
   }
 }
 
-type NavSurface = 'hero-dark' | 'light' | 'footer-dark';
-
 export function GlobalNavbar() {
-  const [surface, setSurface] = useState<NavSurface>('hero-dark');
+  const [isLight, setIsLight] = useState(false);
+  const [visible, setVisible] = useState(true);
   const [activeId, setActiveId] = useState<string>('projects');
   const [menuOpen, setMenuOpen] = useState(false);
-
-  const isLight = surface === 'light';
+  const lastScrollYRef = useRef(0);
 
   useEffect(() => {
+    lastScrollYRef.current = Math.max(0, window.scrollY);
+
     const onScroll = () => {
       const vh = window.innerHeight || 800;
+      const currentY = Math.max(0, window.scrollY);
+      const delta = currentY - lastScrollYRef.current;
+
+      if (currentY <= 96) {
+        setVisible(true);
+        lastScrollYRef.current = currentY;
+      } else if (delta > 12) {
+        setVisible(false);
+        lastScrollYRef.current = currentY;
+      } else if (delta < -10) {
+        setVisible(true);
+        lastScrollYRef.current = currentY;
+      }
+
       const projectsEl = document.getElementById('projects');
       const timelineEl = document.getElementById('experience-timeline');
       const aboutEl = document.getElementById('about');
       const contactEl = document.getElementById('contact');
 
       if (projectsEl) {
-        const projectsRect = projectsEl.getBoundingClientRect();
-        if (projectsRect.top > 160) {
-          setSurface('hero-dark');
-        } else if (timelineEl && timelineEl.getBoundingClientRect().top <= 96) {
-          setSurface('footer-dark');
-        } else {
-          setSurface('light');
-        }
+        const inLightZone =
+          projectsEl.getBoundingClientRect().top <= 160 &&
+          (!timelineEl || timelineEl.getBoundingClientRect().top > 96);
+        setIsLight(inLightZone);
       } else {
-        setSurface(window.scrollY > vh * 0.78 ? 'light' : 'hero-dark');
+        setIsLight(currentY > vh * 0.78);
       }
 
       const atPageBottom =
-        window.scrollY + vh >= document.documentElement.scrollHeight - 40;
+        currentY + vh >= document.documentElement.scrollHeight - 40;
       if (
         contactEl &&
         (contactEl.getBoundingClientRect().top <= vh * 0.48 || atPageBottom)
@@ -80,17 +90,22 @@ export function GlobalNavbar() {
     };
   }, []);
 
-  const headerClass =
-    surface === 'light'
-      ? 'bg-white/95 border-b border-[var(--hairline)]'
-      : surface === 'footer-dark'
-        ? 'bg-[#0A0A0A]/92 border-b border-white/10'
-        : 'bg-transparent border-b border-transparent';
+  const showHeader = visible || menuOpen;
 
   return (
     <>
       <header
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ease-out ${headerClass}`}
+        className={`fixed top-0 left-0 right-0 z-50 transition-[transform,background-color,border-color] duration-[500ms] will-change-transform motion-reduce:transition-none ${
+          showHeader ? '' : 'pointer-events-none'
+        } ${
+          isLight
+            ? 'bg-white/95 border-b border-[var(--hairline)]'
+            : 'bg-transparent border-b border-transparent'
+        }`}
+        style={{
+          transform: showHeader ? 'translate3d(0, 0, 0)' : 'translate3d(0, -100%, 0)',
+          transitionTimingFunction: 'cubic-bezier(0.4, 0, 0.2, 1)',
+        }}
       >
         <div className="h-[76px] md:h-[92px] px-5 md:px-12 flex items-center justify-between md:grid md:grid-cols-[1fr_auto_1fr] max-w-[1680px] mx-auto">
           {/* Left: Minimalist Brand (D! identity) */}
