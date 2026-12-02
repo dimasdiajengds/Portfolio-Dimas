@@ -1,10 +1,8 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { PROJECTS, VINYL_BACKS_SHEET } from '@/data/projects';
+import { PROJECTS } from '@/data/projects';
 import { VinylTurntable } from '@/components/vinyl/VinylTurntable';
-
-type DetailVisualMode = 'turntable' | 'front' | 'back';
+import { ProjectMockupCarousel } from '@/components/vinyl/ProjectMockupCarousel';
 
 interface ProjectDetailSectionProps {
   activeIndex: number;
@@ -21,225 +19,180 @@ export function ProjectDetailSection({
   incomingFlight = false,
   landNonce = 0,
   landAngleDeg = 0,
+  onSelectIndex,
 }: ProjectDetailSectionProps) {
-  const [viewMode, setViewMode] = useState<DetailVisualMode>('turntable');
-
-  // Whenever a vinyl is clicked/ejected from Section 02, always ensure Turntable view is active to receive it
-  useEffect(() => {
-    if (incomingFlight || revealNonce > 0) {
-      setViewMode('turntable');
-    }
-  }, [incomingFlight, revealNonce]);
-
   const project = PROJECTS[activeIndex] ?? PROJECTS[0];
-  const [col, row] = project.backCell;
-
   const revealKey = `${project.id}-${revealNonce}`;
+  const totalProjects = PROJECTS.length;
 
-  const modeLabel =
-    viewMode === 'turntable'
-      ? 'NOW SPINNING · TURNTABLE'
-      : viewMode === 'front'
-        ? 'VINYL EDITION (A-SIDE)'
-        : 'VINYL BACK EDITION (B-SIDE)';
+  const handleStepProject = (delta: number) => {
+    if (!onSelectIndex || totalProjects <= 1) return;
+    const nextIdx = (activeIndex + delta + totalProjects) % totalProjects;
+    onSelectIndex(nextIdx);
+  };
+
+  // Group tech stack into rows of max 5 items (items 6+ flow neatly onto the row below)
+  const techRows: string[][] = [];
+  for (let i = 0; i < project.techStack.length; i += 5) {
+    techRows.push(project.techStack.slice(i, i + 5));
+  }
 
   return (
     <section
       id="project-detail"
       aria-label={`Project Details: ${project.title}`}
-      className="relative w-full min-h-[100svh] bg-[var(--sheet)] border-t border-[var(--hairline)] px-4 md:px-9 py-20 md:py-28"
+      className="relative w-full min-h-[100svh] scroll-mt-[52px] bg-[var(--paper)] px-4 md:px-9 pt-10 md:pt-12 pb-16 md:pb-20"
     >
-      <div className="max-w-[1520px] mx-auto">
-        {/* Two-Column Editorial Case Study Grid (matches Detail Sheet spec) */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+      <div className="relative max-w-[1520px] mx-auto">
+        {/* Top Row: Project Narrative (Left) & Fixed Turntable (Right) — locked height keeps button & slide 100% static */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start lg:min-h-[548px]">
           {/* Right Column comes FIRST on phones (order-1 lg:order-2) */}
-          <div className="order-1 lg:order-2 lg:col-span-6 lg:sticky lg:top-28">
-            <div className="relative flex flex-col items-center justify-center py-6 md:py-9 border border-[var(--hairline)] bg-[var(--paper)] px-4 sm:px-8">
-              <div className="w-full flex flex-wrap items-center justify-between gap-3 mb-6">
-                <span className="lbl text-[var(--muted)]">{modeLabel}</span>
-                <div className="inline-flex items-center border border-[var(--ink)]/25">
-                  {(
-                    [
-                      ['turntable', 'TURNTABLE'],
-                      ['front', 'FRONT'],
-                      ['back', 'BACK'],
-                    ] as const
-                  ).map(([mode, label]) => {
-                    const active = viewMode === mode;
-                    return (
-                      <button
-                        key={mode}
-                        type="button"
-                        onClick={() => setViewMode(mode)}
-                        className={`lbl px-2.5 py-1.5 transition-colors cursor-pointer ${
-                          active
-                            ? 'bg-[var(--ink)] text-[var(--paper)]'
-                            : 'bg-transparent text-[var(--ink)] hover:bg-[var(--ink)]/8'
-                        }`}
-                      >
-                        {label}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {viewMode === 'turntable' ? (
-                <div className="w-full flex justify-center py-1">
-                  <VinylTurntable
-                    project={project}
-                    incomingFlight={incomingFlight}
-                    landNonce={landNonce}
-                    startAngleDeg={landAngleDeg}
-                  />
-                </div>
-              ) : viewMode === 'front' ? (
-                <div className="w-full max-w-[640px] flex items-center justify-center py-3">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={project.frontImage}
-                    alt={`${project.title} front vinyl sleeve`}
-                    className="w-full h-auto max-h-[52vh] object-contain select-none"
-                    loading="lazy"
-                    decoding="async"
-                  />
-                </div>
-              ) : (
-                <div
-                  className="w-full max-w-[640px] aspect-[17/10] bg-no-repeat my-3"
-                  role="img"
-                  aria-label={`${project.title} back vinyl sleeve`}
-                  style={{
-                    backgroundImage: `url("${VINYL_BACKS_SHEET}")`,
-                    backgroundSize: '400% 200%',
-                    backgroundPosition: `${(col / 3) * 100}% ${row * 100}%`,
-                  }}
-                />
-              )}
-
-              {/* Subtle Palette Swatch & Placeholder Screenshot Slot Notice */}
-              <div className="w-full mt-7 pt-4 border-t border-[var(--hairline)] flex flex-wrap items-center justify-between gap-3">
-                <div className="flex items-center gap-2.5">
-                  <span
-                    className="inline-block w-3.5 h-3.5 border border-[var(--rule)]/30"
-                    style={{ backgroundColor: project.edgeColor }}
-                    aria-hidden="true"
-                  />
-                  <span className="lbl text-[var(--muted)]">
-                    SLEEVE BASE: {project.edgeColor}
-                  </span>
-                </div>
-                <span className="lbl text-[var(--muted)]">
-                  {viewMode === 'turntable'
-                    ? 'CLICK DISC OR ARM TO PLAY / PAUSE'
-                    : '[PLACEHOLDER: UI SCREENSHOT GALLERY SLOT]'}
-                </span>
-              </div>
+          <div className="order-1 lg:order-2 lg:col-span-6 flex items-start justify-center lg:justify-end">
+            <div className="w-full max-w-[580px]">
+              <VinylTurntable
+                project={project}
+                incomingFlight={incomingFlight}
+                landNonce={landNonce}
+                startAngleDeg={landAngleDeg}
+              />
             </div>
           </div>
 
-          {/* Left Column: Masked Editorial Narrative & Technical Breakdown */}
+          {/* Left Column: Masked Editorial Narrative, Challenge/Solution, Tech Stack | Direct Links */}
           <div
             key={revealKey}
-            className="order-2 lg:order-1 lg:col-span-6 flex flex-col gap-6 max-w-[580px]"
+            className="order-2 lg:order-1 lg:col-span-6 flex flex-col gap-5 max-w-[650px]"
           >
-            <span className="mask-line">
-              <h2
-                className="animate-mask-up font-bold tracking-[-0.03em] leading-[1.02] text-[var(--ink)] text-[clamp(40px,5.2vw,76px)]"
-                style={{ animationDelay: '130ms' }}
-              >
-                {project.title}
-              </h2>
-            </span>
+            <div className="flex flex-col gap-4">
+              <span className="mask-line">
+                <h2
+                  className="animate-mask-up font-extrabold tracking-[-0.035em] leading-[0.94] text-[var(--ink)] text-[clamp(40px,5vw,72px)]"
+                  style={{ animationDelay: '130ms' }}
+                >
+                  {project.title}
+                </h2>
+              </span>
 
-            <span className="mask-line">
-              <p
-                className="animate-mask-up lbl text-[var(--muted)]"
-                style={{ animationDelay: '200ms' }}
-              >
-                {project.year} / {project.theme.toUpperCase()} / {project.role.toUpperCase()}
-              </p>
-            </span>
-
-            <span className="mask-line">
-              <p
-                className="animate-mask-up text-[17px] md:text-[18px] font-normal leading-[1.6] tracking-[-0.01em] text-[var(--ink)] max-w-[48ch]"
-                style={{ animationDelay: '270ms' }}
-              >
-                {project.synopsis}
-              </p>
-            </span>
-
-            {/* Challenge & Solution Hairline Blocks */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-4 border-t border-[var(--hairline)]">
-              <div>
-                <h3 className="lbl text-[var(--ink)] mb-2">CHALLENGE</h3>
-                <p className="text-[15px] font-normal leading-[1.55] tracking-[-0.005em] text-[var(--ink)]/80">
-                  {project.challenge}
+              <span className="mask-line">
+                <p
+                  className="animate-mask-up lbl text-[var(--muted)]"
+                  style={{ animationDelay: '200ms' }}
+                >
+                  {project.year} / {project.theme.toUpperCase()} / {project.role.toUpperCase()}
                 </p>
-              </div>
-              <div>
-                <h3 className="lbl text-[var(--ink)] mb-2">SOLUTION</h3>
-                <p className="text-[15px] font-normal leading-[1.55] tracking-[-0.005em] text-[var(--ink)]/80">
-                  {project.solution}
+              </span>
+
+              <span className="mask-line">
+                <p
+                  className="animate-mask-up text-[17.5px] md:text-[18.5px] font-medium leading-[1.56] tracking-[-0.015em] text-[var(--ink)] max-w-[48ch]"
+                  style={{ animationDelay: '270ms' }}
+                >
+                  {project.synopsis}
                 </p>
-              </div>
+              </span>
             </div>
 
-            {/* Key Highlights */}
-            <div className="pt-4 border-t border-[var(--hairline)]">
-              <h3 className="lbl text-[var(--ink)] mb-3">KEY HIGHLIGHTS</h3>
-              <ul className="space-y-2.5 m-0 p-0 list-none">
-                {project.highlights.map((item, idx) => (
-                  <li
-                    key={idx}
-                    className="flex items-start gap-3 text-[15.5px] font-normal leading-[1.5] tracking-[-0.005em] text-[var(--ink)]/88"
+            {/* What I Do */}
+            <div className="pt-2">
+              <h3 className="lbl text-[var(--ink)] mb-2">WHAT I DO</h3>
+              <p className="text-[15.5px] font-medium leading-[1.52] tracking-[-0.01em] text-[var(--ink)]/82 max-w-[54ch]">
+                {project.whatIDo}
+              </p>
+            </div>
+
+            {/* Tech Stack (max 5 per row) + Thick Vertical "|" Divider + Bare Direct Links */}
+            <div className="pt-2 flex flex-col sm:flex-row sm:items-stretch gap-4 sm:gap-5">
+              <div className="min-w-0">
+                <h3 className="lbl text-[var(--ink)] mb-2">TECH STACK</h3>
+                <div className="flex flex-col gap-1.5">
+                  {techRows.map((row, rowIdx) => (
+                    <div
+                      key={rowIdx}
+                      className="flex flex-wrap items-center gap-x-2.5 gap-y-1"
+                    >
+                      {row.map((tech, idx) => (
+                        <span key={tech} className="inline-flex items-center gap-2.5">
+                          <span className="text-[13.5px] font-semibold tracking-[-0.01em] text-[var(--ink)]/90">
+                            {tech}
+                          </span>
+                          {idx < row.length - 1 && (
+                            <span className="text-[var(--muted)]/50 font-semibold" aria-hidden="true">
+                              /
+                            </span>
+                          )}
+                        </span>
+                      ))}
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Sturdy Vertical "|" Separator */}
+              <div
+                aria-hidden="true"
+                className="hidden sm:block w-[2.5px] shrink-0 self-stretch bg-[var(--ink)]/80 rounded-full my-0.5"
+              />
+
+              {/* Bare Direct Links beside Tech Stack */}
+              <div className="flex flex-row sm:flex-col justify-center gap-x-6 gap-y-2 shrink-0">
+                <a
+                  href={project.demoUrl}
+                  className="group inline-flex items-center gap-1.5 text-[12px] font-bold tracking-[0.06em] uppercase text-[var(--ink)] hover:text-[var(--cobalt)] transition-colors duration-200 whitespace-nowrap"
+                >
+                  <span>VIEW PROJECT</span>
+                  <span
+                    aria-hidden="true"
+                    className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                   >
-                    <span className="lbl text-[var(--cobalt)] pt-[6px]">0{idx + 1}</span>
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            {/* Curated Tech Stack */}
-            <div className="pt-4 border-t border-[var(--hairline)]">
-              <h3 className="lbl text-[var(--ink)] mb-3">TECH STACK</h3>
-              <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-                {project.techStack.map((tech, idx) => (
-                  <span key={tech} className="inline-flex items-center gap-5">
-                    <span className="text-[13px] font-medium tracking-[0.02em] text-[var(--ink)]">
-                      {tech}
-                    </span>
-                    {idx < project.techStack.length - 1 && (
-                      <span className="text-[var(--muted)]/50" aria-hidden="true">
-                        /
-                      </span>
-                    )}
+                    ↗
                   </span>
-                ))}
+                </a>
+                <a
+                  href={project.repoUrl}
+                  className="group inline-flex items-center gap-1.5 text-[12px] font-bold tracking-[0.06em] uppercase text-[var(--muted)] hover:text-[var(--cobalt)] transition-colors duration-200 whitespace-nowrap"
+                >
+                  <span>SOURCE / CASE NOTES</span>
+                  <span
+                    aria-hidden="true"
+                    className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                  >
+                    ↗
+                  </span>
+                </a>
               </div>
-            </div>
-
-            {/* Primary Black-White Action Buttons (Cobalt on hover) */}
-            <div className="flex flex-wrap items-center gap-3 pt-1">
-              <a
-                href={project.demoUrl}
-                className="inline-flex items-center justify-center gap-2.5 h-[44px] px-6 border border-[var(--ink)] bg-[var(--ink)] text-[var(--paper)] lbl hover:bg-[var(--cobalt)] hover:border-[var(--cobalt)] transition-colors duration-300"
-              >
-                <span>VIEW PROJECT</span>
-                <span aria-hidden="true">↗</span>
-              </a>
-              <a
-                href={project.repoUrl}
-                className="inline-flex items-center justify-center gap-2.5 h-[44px] px-6 border border-[var(--ink)] text-[var(--ink)] lbl hover:border-[var(--cobalt)] hover:text-[var(--cobalt)] transition-colors duration-300"
-              >
-                <span>SOURCE / CASE NOTES</span>
-                <span aria-hidden="true">↗</span>
-              </a>
             </div>
           </div>
         </div>
+
+        {/* Floating Centered Circular Project Switcher (pinned at fixed Y coordinate so text length never shifts it) */}
+        <div
+          className="relative z-20 mt-6 mb-4 lg:mt-0 lg:mb-0 lg:absolute lg:left-1/2 lg:-translate-x-1/2 lg:top-[496px] flex items-center justify-center gap-2"
+          aria-label="Switch vinyl project"
+        >
+          <button
+            type="button"
+            onClick={() => handleStepProject(-1)}
+            aria-label="Previous vinyl project"
+            className="inline-flex items-center justify-center w-10 h-10 rounded-full border border-[var(--ink)]/25 bg-[var(--paper)] text-[var(--ink)] hover:bg-[var(--cobalt)] hover:border-[var(--cobalt)] hover:text-white transition-colors duration-200 cursor-pointer"
+          >
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M10 3.5L5.5 8L10 12.5" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            onClick={() => handleStepProject(1)}
+            aria-label="Next vinyl project"
+            className="inline-flex items-center justify-center w-10 h-10 rounded-full border border-[var(--ink)]/25 bg-[var(--paper)] text-[var(--ink)] hover:bg-[var(--cobalt)] hover:border-[var(--cobalt)] hover:text-white transition-colors duration-200 cursor-pointer"
+          >
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M6 3.5L10.5 8L6 12.5" />
+            </svg>
+          </button>
+        </div>
+
+        {/* Centered Compact Panoramic Rounded Mockup Slide directly beneath Details & Turntable */}
+        <ProjectMockupCarousel project={project} />
       </div>
     </section>
   );

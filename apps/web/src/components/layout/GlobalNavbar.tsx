@@ -1,47 +1,60 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { PROFILE } from '@/data/profile';
-
-type SocialId = (typeof PROFILE.headerSocials)[number]['id'];
-
-function SolidSocialIcon({ id }: { id: SocialId }) {
-  switch (id) {
-    case 'linkedin':
-      return (
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-          <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z" />
-        </svg>
-      );
-    case 'instagram':
-      return (
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-          <path d="M7.8 2h8.4C19.4 2 22 4.6 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8C4.6 22 2 19.4 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2m-.2 2A3.6 3.6 0 0 0 4 7.6v8.8C4 18.39 5.61 20 7.6 20h8.8a3.6 3.6 0 0 0 3.6-3.6V7.6C20 5.61 18.39 4 16.4 4H7.6m9.65 1.5a1.25 1.25 0 0 1 1.25 1.25A1.25 1.25 0 0 1 17.25 8 1.25 1.25 0 0 1 16 6.75a1.25 1.25 0 0 1 1.25-1.25M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3z" />
-        </svg>
-      );
-    case 'tiktok':
-      return (
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-          <path d="M16.6 5.82s.51.5 0 0A4.278 4.278 0 0 1 15.54 3h-3.09v12.4a2.592 2.592 0 0 1-2.59 2.5c-1.42 0-2.6-1.16-2.6-2.6 0-1.72 1.66-3.01 3.37-2.48V9.66c-3.45-.46-6.47 2.22-6.47 5.64 0 3.33 2.76 5.7 5.69 5.7 3.14 0 5.69-2.55 5.69-5.7V9.01a7.35 7.35 0 0 0 4.3 1.38V7.3s-1.88.09-3.24-1.48z" />
-        </svg>
-      );
-  }
-}
+import { SolidSocialIcon } from '@/components/ui/SocialIcon';
 
 export function GlobalNavbar() {
-  const [scrolled, setScrolled] = useState(false);
+  const [isLight, setIsLight] = useState(false);
+  const [visible, setVisible] = useState(true);
   const [activeId, setActiveId] = useState<string>('projects');
   const [menuOpen, setMenuOpen] = useState(false);
+  const lastScrollYRef = useRef(0);
 
   useEffect(() => {
+    lastScrollYRef.current = Math.max(0, window.scrollY);
+
     const onScroll = () => {
+      const vh = window.innerHeight || 800;
+      const currentY = Math.max(0, window.scrollY);
+      const delta = currentY - lastScrollYRef.current;
+
+      if (currentY <= 96) {
+        setVisible(true);
+        lastScrollYRef.current = currentY;
+      } else if (delta > 12) {
+        setVisible(false);
+        lastScrollYRef.current = currentY;
+      } else if (delta < -10) {
+        setVisible(true);
+        lastScrollYRef.current = currentY;
+      }
+
       const projectsEl = document.getElementById('projects');
+      const timelineEl = document.getElementById('experience-timeline');
+      const aboutEl = document.getElementById('about');
+      const contactEl = document.getElementById('contact');
+
       if (projectsEl) {
-        const rect = projectsEl.getBoundingClientRect();
-        // Transition navbar to light theme smoothly as user approaches the white section
-        setScrolled(rect.top <= 160);
+        const inLightZone =
+          projectsEl.getBoundingClientRect().top <= 160 &&
+          (!timelineEl || timelineEl.getBoundingClientRect().top > 96);
+        setIsLight(inLightZone);
       } else {
-        setScrolled(window.scrollY > window.innerHeight * 0.78);
+        setIsLight(currentY > vh * 0.78);
+      }
+
+      const atPageBottom =
+        currentY + vh >= document.documentElement.scrollHeight - 40;
+      if (
+        contactEl &&
+        (contactEl.getBoundingClientRect().top <= vh * 0.48 || atPageBottom)
+      ) {
+        setActiveId('contact');
+      } else if (aboutEl && aboutEl.getBoundingClientRect().top <= vh * 0.45) {
+        setActiveId('about');
+      } else {
+        setActiveId('projects');
       }
     };
     onScroll();
@@ -53,50 +66,34 @@ export function GlobalNavbar() {
     };
   }, []);
 
-  useEffect(() => {
-    const ids = PROFILE.navLinks.map((l) => l.id);
-    const elements = ids
-      .map((id) => document.getElementById(id))
-      .filter((el): el is HTMLElement => Boolean(el));
-
-    if (elements.length === 0 || typeof IntersectionObserver === 'undefined') return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((e) => e.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-        if (visible[0]?.target.id) {
-          setActiveId(visible[0].target.id);
-        }
-      },
-      { rootMargin: '-30% 0px -50% 0px', threshold: [0, 0.25, 0.5] },
-    );
-
-    elements.forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
-  }, []);
+  const showHeader = visible || menuOpen;
 
   return (
     <>
       <header
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ease-out ${
-          scrolled
+        className={`fixed top-0 left-0 right-0 z-50 transition-[transform,background-color,border-color] duration-[500ms] will-change-transform motion-reduce:transition-none ${
+          showHeader ? '' : 'pointer-events-none'
+        } ${
+          isLight
             ? 'bg-white/95 border-b border-[var(--hairline)]'
             : 'bg-transparent border-b border-transparent'
         }`}
+        style={{
+          transform: showHeader ? 'translate3d(0, 0, 0)' : 'translate3d(0, -100%, 0)',
+          transitionTimingFunction: 'cubic-bezier(0.4, 0, 0.2, 1)',
+        }}
       >
         <div className="h-[76px] md:h-[92px] px-5 md:px-12 flex items-center justify-between md:grid md:grid-cols-[1fr_auto_1fr] max-w-[1680px] mx-auto">
           {/* Left: Minimalist Brand (D! identity) */}
           <a
             href="#hero"
             className={`md:justify-self-start flex items-center gap-3.5 group focus:outline-none transition-colors duration-300 ${
-              scrolled ? 'text-[var(--ink)]' : 'text-white'
+              isLight ? 'text-[var(--ink)]' : 'text-white'
             }`}
             onClick={() => setMenuOpen(false)}
           >
             <img
-              src={scrolled ? '/assets/logo/Light-r2.png' : '/assets/logo/Dark-r2.png'}
+              src={isLight ? '/assets/logo/Light-r2.png' : '/assets/logo/Dark-r2.png'}
               alt={PROFILE.brandMark}
               className="h-[30px] w-auto object-contain"
             />
@@ -117,7 +114,7 @@ export function GlobalNavbar() {
                   key={link.id}
                   href={link.href}
                   className={`relative py-1.5 text-[16px] md:text-[17px] font-bold tracking-[-0.01em] transition-colors duration-200 ${
-                    scrolled
+                    isLight
                       ? isActive
                         ? 'text-[var(--ink)]'
                         : 'text-[var(--ink)]/60 hover:text-[var(--ink)]'
@@ -137,7 +134,7 @@ export function GlobalNavbar() {
             })}
           </nav>
 
-          {/* Right: Solid Social Icons (Light on dark hero / Dark on light sections) + Mobile Burger */}
+          {/* Right: Solid Social Icons (Light on dark surfaces / Dark on light sections) + Mobile Burger */}
           <div className="md:justify-self-end flex items-center gap-4">
             <div className="hidden md:flex items-center gap-4">
               {PROFILE.headerSocials.map((social) => (
@@ -148,7 +145,7 @@ export function GlobalNavbar() {
                   rel="noopener noreferrer"
                   aria-label={social.name}
                   className={`inline-flex items-center justify-center w-10 h-10 rounded-full transition-colors duration-300 ${
-                    scrolled
+                    isLight
                       ? 'text-[var(--ink)] hover:text-[var(--cobalt)]'
                       : 'text-white hover:text-[var(--cobalt)]'
                   }`}
@@ -164,7 +161,7 @@ export function GlobalNavbar() {
               aria-expanded={menuOpen}
               onClick={() => setMenuOpen((prev) => !prev)}
               className={`md:hidden w-11 h-11 flex flex-col items-center justify-center gap-[7px] transition-colors duration-300 ${
-                scrolled || menuOpen ? 'text-[var(--ink)]' : 'text-white'
+                isLight || menuOpen ? 'text-[var(--ink)]' : 'text-white'
               }`}
             >
               <span
