@@ -31,8 +31,8 @@ export function AboutSection() {
       className="relative w-full bg-[var(--paper)]"
     >
       {/* Upper White About Statement & Portrait Row */}
-      <div className="px-4 md:px-9 pt-12 md:pt-16 pb-6 md:pb-10">
-        <div className="max-w-[1520px] mx-auto">
+      <div className="min-h-[82svh] flex items-center px-4 md:px-9 py-16 md:py-24">
+        <div className="w-full max-w-[1520px] mx-auto">
           {/* Balanced 3-Column Statement & Rounded 3:4 Portrait Row */}
           <div className="grid grid-cols-1 lg:grid-cols-[1fr_auto_1fr] gap-8 lg:gap-12 items-start">
             <div className="flex flex-col items-start gap-12 md:gap-16 lg:gap-20">

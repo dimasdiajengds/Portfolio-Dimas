@@ -4,7 +4,6 @@ export const PROFILE = {
   brandMark: 'D!',
   eyebrow: 'DIMAS DI AJENG DUWI SAPUTRA / SOFTWARE ENGINEER',
   location: 'Indonesia',
-  availability: 'Available for Select Projects',
   hero: {
     staticPrefix: 'Engineering',
     typingPhrases: [
@@ -92,15 +91,14 @@ export const PROFILE = {
     ],
   },
   contact: {
-    sectionLabel: '05 / CONTACT',
     headline: "Let's build something thoughtful together.",
     subtext:
-      '[PLACEHOLDER] Terbuka untuk peluang kerja full-time, kolaborasi produk, maupun proyek pengembangan web & cloud. Klik email di bawah untuk menyalin langsung.',
-    email: 'dimas.saputra@example.com',
+      'Open for full-time roles, product collaborations, and custom builds across web, mobile, systems, and cloud bringing clean architecture and scalable engineering to your next big idea.',
+    email: 'dimasdduwisaputra@gmail.com',
     socials: [
-      { label: 'GH', name: 'GitHub', href: 'https://github.com/' },
-      { label: 'LI', name: 'LinkedIn', href: 'https://linkedin.com/' },
-      { label: 'IG', name: 'Instagram', href: 'https://instagram.com/' },
+      { id: 'github', name: 'GitHub', href: 'https://github.com/' },
+      { id: 'linkedin', name: 'LinkedIn', href: 'https://linkedin.com/' },
+      { id: 'instagram', name: 'Instagram', href: 'https://instagram.com/' },
     ],
   },
 } as const;
