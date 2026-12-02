@@ -457,7 +457,7 @@ export function ExperienceTimeline({ experiences }: ExperienceTimelineProps) {
                 }}
                 onMouseLeave={() => setHoveredIdx(null)}
                 onClick={() => handleSelectNode(idx)}
-                className={`transition-all duration-700 cursor-pointer ${pt.isTrough ? 'pt-10' : 'pt-0'
+                className={`transition-[opacity,transform] duration-700 cursor-pointer ${pt.isTrough ? 'pt-10' : 'pt-0'
                   } ${isReached
                     ? 'opacity-100 translate-y-0'
                     : 'opacity-0 translate-y-6 pointer-events-none'
@@ -467,9 +467,9 @@ export function ExperienceTimeline({ experiences }: ExperienceTimelineProps) {
                 <div className="max-w-[290px] mx-auto">
                   <div className="flex items-center gap-2.5">
                     <span
-                      className={`inline-flex items-center px-3 py-1 rounded-[5px] text-[11px] font-bold tracking-[0.06em] uppercase transition-colors duration-300 ${isSpotlight
-                          ? 'bg-white text-[#0A0A0A]'
-                          : 'border border-white/25 text-white/85'
+                      className={`inline-flex items-center px-3 py-1 rounded-[5px] border text-[11px] font-bold tracking-[0.06em] uppercase transition-colors duration-300 ${isSpotlight
+                          ? 'border-white bg-white text-[#0A0A0A]'
+                          : 'border-white/25 text-white/85'
                         }`}
                     >
                       {exp.period}
@@ -558,14 +558,14 @@ export function ExperienceTimeline({ experiences }: ExperienceTimelineProps) {
                 </span>
 
                 <div
-                  className={`transition-all duration-700 ${isReached ? 'opacity-100 translate-y-0' : 'opacity-15 translate-y-4'
+                  className={`transition-[opacity,transform] duration-700 ${isReached ? 'opacity-100 translate-y-0' : 'opacity-15 translate-y-4'
                     }`}
                   style={{ transitionTimingFunction: 'var(--ease)' }}
                 >
                   <span
-                    className={`inline-flex items-center px-2.5 py-1 rounded-[5px] text-[11px] font-bold tracking-[0.06em] uppercase ${isSpotlight
-                        ? 'bg-white text-[#0A0A0A]'
-                        : 'border border-white/25 text-white/85'
+                    className={`inline-flex items-center px-2.5 py-1 rounded-[5px] border text-[11px] font-bold tracking-[0.06em] uppercase transition-colors duration-300 ${isSpotlight
+                        ? 'border-white bg-white text-[#0A0A0A]'
+                        : 'border-white/25 text-white/85'
                       }`}
                   >
                     {exp.period}

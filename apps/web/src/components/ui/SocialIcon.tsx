@@ -1,4 +1,10 @@
-export type SocialIconId = 'github' | 'linkedin' | 'instagram' | 'tiktok';
+export type SocialIconId =
+  | 'github'
+  | 'linkedin'
+  | 'instagram'
+  | 'tiktok'
+  | 'email'
+  | 'linktree';
 
 interface SolidSocialIconProps {
   id: SocialIconId;
@@ -7,6 +13,18 @@ interface SolidSocialIconProps {
 
 export function SolidSocialIcon({ id, size = 24 }: SolidSocialIconProps) {
   switch (id) {
+    case 'email':
+      return (
+        <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2m0 4-8 5-8-5V6l8 5 8-5z" />
+        </svg>
+      );
+    case 'linktree':
+      return (
+        <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M13.511 5.853 17.516 1.736 19.505 3.776 15.301 7.777h5.936v2.874h-5.971l4.262 4.16-2.012 1.995L12 11.262l-5.516 5.544-2.012-1.995 4.262-4.16H2.763V7.777h5.936L4.495 3.776l1.989-2.04 4.005 4.117V0h3.022v5.853Zm-3.022 10.03h3.022V24h-3.022v-8.117Z" />
+        </svg>
+      );
     case 'github':
       return (
         <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">

@@ -26,9 +26,9 @@ export const PROFILE = {
     { label: 'Contact', href: '#contact', id: 'contact' },
   ],
   headerSocials: [
-    { id: 'linkedin', name: 'LinkedIn', href: 'https://linkedin.com/' },
-    { id: 'instagram', name: 'Instagram', href: 'https://instagram.com/' },
-    { id: 'tiktok', name: 'TikTok', href: 'https://tiktok.com/' },
+    { id: 'linkedin', name: 'LinkedIn', href: 'https://www.linkedin.com/in/dimas-di-ajeng-duwi-saputra' },
+    { id: 'instagram', name: 'Instagram', href: 'https://www.instagram.com/dimassaputra_dj' },
+    { id: 'tiktok', name: 'TikTok', href: 'https://www.tiktok.com/@lifelikeatheresnotomorrw' },
   ],
   about: {
     headline: "Hi, I'm\nDimas Saputra.",
@@ -37,7 +37,7 @@ export const PROFILE = {
     rightHeadline:
       'I build complete Digital Systems bridging interactive interfaces, scalable Cloud architectures, and practical AI integrations.',
     rightHeadlineBold: ['digital systems', 'cloud', 'AI'],
-    portraitSrc: '',
+    portraitSrc: '/assets/profile/dimas.webp',
     experiences: [
       {
         period: '2022 Feb - 2022 Jul',
@@ -62,31 +62,58 @@ export const PROFILE = {
       },
       {
         period: '2021 Aug - 2025 Aug',
-        role: 'Graduate',
+        role: 'Informatic Engineering Graduated',
         org: 'Universitas Indraprasta PGRI',
         summary:
-          '[PLACEHOLDER] Membangun dasar rekayasa perangkat lunak, pemrograman berorientasi objek, serta eksplorasi antarmuka web modern.',
+          'Graduated in Informatics Engineering, mastering structured system development, project leadership, Git, Linux servers, databases, and monitoring tools to deliver reliable IT solutions.',
       },
       {
         period: '2026 Aug - Present',
         role: 'Full-Stack Dev & DevOps',
         org: 'Digital Channel - PT. XLSMART Telecom Sejahter tbk. Batch 1 Maganghub',
         summary:
-          '[PLACEHOLDER] Deskripsi pengalaman kerja, tanggung jawab utama, dan hasil proyek yang ingin ditampilkan di titik ke-5 ini.',
+          'Developed GRACE end-to-end by migrating its UI and tech stack, designing a modern, interactive interface, building the supporting backend system, implementing custom features requested by the team, and managing internal server deployment and monitoring.',
       },
     ],
     capabilities: [
       {
         category: 'Frontend & Interface',
-        items: ['Next.js (App Router)', 'React 19', 'TypeScript', 'Tailwind CSS', 'CSS 3D & Web Animations'],
+        items: [
+          'Next.js',
+          'React / React.js',
+          'TypeScript',
+          'Tailwind CSS',
+          'Vite',
+          'Kotlin (Android)',
+          'Streamlit',
+          'Desktop UI & Jasper',
+        ],
       },
       {
         category: 'Backend & Systems',
-        items: ['Node.js', 'Java (OOP / Desktop)', 'REST APIs & Webhooks', 'PostgreSQL & MySQL', 'Prisma ORM'],
+        items: [
+          'Node.js',
+          'Python & FastAPI',
+          'Go (Go Language)',
+          'Java & OOP Architecture',
+          'REST APIs & Webhooks',
+          'PostgreSQL & MySQL',
+          'Prisma ORM',
+          'Firebase',
+        ],
       },
       {
         category: 'Cloud & Intelligent Tools',
-        items: ['Genesys Cloud CX', 'AI / LLM Integration', 'Git & Monorepo Tooling', 'Performance Engineering'],
+        items: [
+          'Google Cloud (Run, App Engine)',
+          'Cloud SQL & Cloud Storage',
+          'Genesys Cloud CX (IVR & Routing)',
+          'Docker',
+          'Caddy, Linux OS & Ubuntu',
+          'GitLab',
+          'Gemini, Groq & Llama LLM',
+          'NLP / LLM API & LightGBM',
+        ],
       },
     ],
   },
@@ -95,10 +122,10 @@ export const PROFILE = {
     subtext:
       'Open for full-time roles, product collaborations, and custom builds across web, mobile, systems, and cloud bringing clean architecture and scalable engineering to your next big idea.',
     email: 'dimasdduwisaputra@gmail.com',
+    linktree: 'https://linktr.ee/Dimasdduwisaputra',
     socials: [
-      { id: 'github', name: 'GitHub', href: 'https://github.com/' },
-      { id: 'linkedin', name: 'LinkedIn', href: 'https://linkedin.com/' },
-      { id: 'instagram', name: 'Instagram', href: 'https://instagram.com/' },
+      { id: 'linkedin', name: 'LinkedIn', href: 'https://www.linkedin.com/in/dimas-di-ajeng-duwi-saputra' },
+      { id: 'instagram', name: 'Instagram', href: 'https://www.instagram.com/dimassaputra_dj' },
     ],
   },
 } as const;

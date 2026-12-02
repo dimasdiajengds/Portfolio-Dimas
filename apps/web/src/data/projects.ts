@@ -77,7 +77,7 @@ export const PROJECTS: readonly ProjectItem[] = [
       'Sebatik is an Android mobile app that identifies Indonesian batik motifs from photos, explains regional patterns and heritage, displays available stock, and directs users straight to sales.',
     whatIDo:
       'I handled the backend by building a prediction API to serve the Machine Learning model directly to the mobile app. I also developed database API endpoints to fetch and display stored batik catalog data, and designed the cloud compute architecture on Google Cloud Platform (GCP).',
-    techStack: ['React', 'JavaScript', 'Tailwind CSS', 'REST API', 'MySQL'],
+    techStack: ['Kotlin', 'Node.js', 'Cloud Storage', 'REST API', 'Firebase', 'Cloud APP Engine', 'Cloud SQL', 'Cloud Run', 'Google Cloud Platforms'],
     demoUrl: '#contact',
     repoUrl: '#contact',
     isPlaceholderData: true,
@@ -111,7 +111,7 @@ export const PROJECTS: readonly ProjectItem[] = [
       'SKYNET is a customer experience solution built on Genesys Cloud that connects customers directly with CS agents. It enables full CRUD management for customer profiles, payment records, activity logs, and more.',
     whatIDo:
       'I designed the core system architecture framework to ensure smooth implementation on the Genesys Cloud platform. I also handled the technical integration between Genesys Cloud and our custom system services, enabling seamless data exchange and real-time workflows.',
-    techStack: ['Genesys Cloud CX', 'Node.js', 'REST API', 'Webhooks', 'Cloud Routing'],
+    techStack: ['Genesys Cloud CX', 'Node.js', 'REST API', 'Webhooks', 'Cloud IVR', 'Cloud Routing', 'Cloud Storage', 'Linux OS', 'Docker'],
     demoUrl: '#contact',
     repoUrl: '#contact',
     isPlaceholderData: true,
@@ -150,7 +150,7 @@ export const PROJECTS: readonly ProjectItem[] = [
       'Psychobot is a web-based system designed to identify signs of social media addiction by analyzing users behavioral patterns across the social media apps they actively use, helping raise mental health awareness.',
     whatIDo:
       'I integrated the Gemini LLM into the Psychobot website by implementing a clean, configurable API key placeholder for flexible and secure setup. On the frontend, I also wrote custom design scripts to style the website border lines, giving the interface a polished, structured look.',
-    techStack: ['Python', 'NLP / LLM API', 'Next.js', 'TypeScript', 'PostgreSQL'],
+    techStack: ['Python', 'NLP / LLM API', 'light GBM', 'Next.js', 'TypeScript', 'Tailwind CSS', 'PostgreSQL', 'Gemini LLM', 'Streamlit',],
     demoUrl: '#contact',
     repoUrl: '#contact',
     isPlaceholderData: true,
@@ -189,7 +189,7 @@ export const PROJECTS: readonly ProjectItem[] = [
       'NATASHA is a desktop app for womens boarding houses that manages finances, generates reports, recommends maintenance decisions from cash flow, tracks tenant records, and simplifies monthly transfer notifications.',
     whatIDo:
       'I built the entire application independently from end to end, owning every stage of the product lifecycle. This included system design, UI creation, development, operational management logic, and final deployment to deliver a complete, ready-to-use desktop solution.',
-    techStack: ['Java', 'JDBC / SQL', 'Desktop UI', 'OOP Architecture', 'Jasper / Reports'],
+    techStack: ['Java', 'MySQL', 'Desktop UI', 'OOP Architecture', 'Jasper',],
     demoUrl: '#contact',
     repoUrl: '#contact',
     isPlaceholderData: true,
@@ -223,7 +223,7 @@ export const PROJECTS: readonly ProjectItem[] = [
       'ESC is a desktop app for Echo Space Coffee Shop that streamlines daily cash flow management, generates monthly financial reports, and supports decision-making to identify the best-performing employee across key criteria.',
     whatIDo:
       'I designed the complete visual experience from initial mockups and styling to interactive animations. I also built key frontend features like PDF report generation and integrated backend API endpoints to power the desktop app with live data.',
-    techStack: ['Next.js', 'TypeScript', 'Tailwind CSS', 'PostgreSQL', 'REST API'],
+    techStack: ['Java', 'MySQL', 'Desktop UI', 'OOP Architecture', 'Jasper',],
     demoUrl: '#contact',
     repoUrl: '#contact',
     isPlaceholderData: true,
@@ -262,7 +262,7 @@ export const PROJECTS: readonly ProjectItem[] = [
       'LogHub is an all-in-one web app built for MagangHub interns to streamline daily logbooks, attendance tracking, activity recaps, report generation, schedule calendars, and automated email notifications.',
     whatIDo:
       'I developed the user interface, architected the web deployment setup, and designed the payment system. I also integrated payment features, email alerts, and deployment workflows, while migrating the backend to Golang for stronger performance.',
-    techStack: ['Next.js', 'TypeScript', 'Tailwind CSS', 'Prisma', 'PostgreSQL'],
+    techStack: ['Next.js', 'React', 'TypeScript', 'Tailwind CSS', 'Prisma', 'Go Language', 'Groq LLM', 'PostgreSQL', 'Caddy', 'Docker'],
     demoUrl: '#contact',
     repoUrl: '#contact',
     isPlaceholderData: true,
@@ -301,7 +301,7 @@ export const PROJECTS: readonly ProjectItem[] = [
       'GRACE is an internal web platform for XLSMART IT Risk team under IT Security. It manages GRC data, monitors Risk and KRI metrics, produces reports and summaries, and uses XLSMART local LLM for AI support.',
     whatIDo:
       'I built interactive UI and dashboards featuring matrix views, Sankey diagrams, and report lists, and integrated backend APIs alongside XLSMART local AI. I also handled internal server deployment, monitored performance, and developed custom features and menus for IT Security.',
-    techStack: ['Next.js', 'TypeScript', 'Tailwind CSS', 'Cloud Services', 'SQL'],
+    techStack: ['React.js', 'TypeScript', 'Vite', 'FastAPI', 'Python', 'PostgreSQL', 'GitLab', 'Ubuntu', 'Docker', 'Llama LLM'],
     demoUrl: '#contact',
     repoUrl: '#contact',
     isPlaceholderData: true,
