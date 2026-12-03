@@ -22,7 +22,7 @@ export class TurntableAudioEngine {
 
   private audioEl: HTMLAudioElement | null = null;
   private currentSrc: string | null = null;
-  private volume = 0.72;
+  private volume = 0.15;
   private wantsPlay = false;
   private isScratching = false;
   private scratchFadeTimer: number | null = null;
@@ -123,13 +123,12 @@ export class TurntableAudioEngine {
     if (normalized === this.currentSrc) return;
     this.currentSrc = normalized;
 
-    if (this.audioEl) {
-      this.audioEl.pause();
-      this.audioEl.removeAttribute('src');
-      this.audioEl.load();
-    }
-
     if (!normalized || typeof Audio === 'undefined') {
+      if (this.audioEl) {
+        this.audioEl.pause();
+        this.audioEl.removeAttribute('src');
+        this.audioEl.load();
+      }
       return;
     }
 
@@ -137,6 +136,8 @@ export class TurntableAudioEngine {
       this.audioEl = new Audio();
       this.audioEl.loop = true;
       this.audioEl.preload = 'metadata';
+    } else {
+      this.audioEl.pause();
     }
 
     this.audioEl.src = normalized;

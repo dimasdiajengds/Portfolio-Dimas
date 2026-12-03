@@ -56,6 +56,7 @@ export const PROJECTS: readonly ProjectItem[] = [
     edgeColor: '#1D140B',
     frontImage: '/assets/vinyl/sebatik.webp',
     backCell: [0, 0],
+    audioSrc: '/assets/audio/sebatik.mp3',
     mockups: [
       {
         id: 'sebatik-1',
@@ -95,6 +96,7 @@ export const PROJECTS: readonly ProjectItem[] = [
     edgeColor: '#0A1622',
     frontImage: '/assets/vinyl/skynet.webp',
     backCell: [1, 0],
+    audioSrc: '/assets/audio/skynet.mp3',
     mockups: [
       {
         id: 'skynet-1',
@@ -129,6 +131,7 @@ export const PROJECTS: readonly ProjectItem[] = [
     edgeColor: '#151034',
     frontImage: '/assets/vinyl/psychobot.webp',
     backCell: [2, 0],
+    audioSrc: '/assets/audio/psychobot.mp3',
     mockups: [
       {
         id: 'psychobot-1',
@@ -168,6 +171,7 @@ export const PROJECTS: readonly ProjectItem[] = [
     edgeColor: '#262E2F',
     frontImage: '/assets/vinyl/natasha.webp',
     backCell: [3, 0],
+    audioSrc: '/assets/audio/natasha.mp3',
     mockups: [
       {
         id: 'natasha-1',
@@ -207,6 +211,7 @@ export const PROJECTS: readonly ProjectItem[] = [
     edgeColor: '#F9F9F9',
     frontImage: '/assets/vinyl/esc.webp',
     backCell: [0, 1],
+    audioSrc: '/assets/audio/esc.mp3',
     mockups: [
       {
         id: 'esc-1',
@@ -241,6 +246,7 @@ export const PROJECTS: readonly ProjectItem[] = [
     edgeColor: '#F6F7F2',
     frontImage: '/assets/vinyl/loghub.webp',
     backCell: [1, 1],
+    audioSrc: '/assets/audio/loghub.mp3',
     mockups: [
       {
         id: 'loghub-1',
@@ -280,6 +286,7 @@ export const PROJECTS: readonly ProjectItem[] = [
     edgeColor: '#0B2545',
     frontImage: '/assets/vinyl/grace.webp',
     backCell: [2, 1],
+    audioSrc: '/assets/audio/grace.mp3',
     mockups: [
       {
         id: 'grace-1',

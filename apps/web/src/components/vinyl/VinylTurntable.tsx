@@ -41,7 +41,7 @@ export function VinylTurntable({
   const [isScratching, setIsScratching] = useState(false);
   const [tonearmEngaged, setTonearmEngaged] = useState(false);
   const [justLanded, setJustLanded] = useState(false);
-  const [volume, setVolume] = useState(72); // 0..100
+  const [volume, setVolume] = useState(15); // 0..100 (gentle 15% initial default)
 
   // Continuous rotation angle ref (shared seamlessly between auto-spin & manual drag scratching)
   const angleRef = useRef<number>(startAngleDeg);
@@ -62,7 +62,7 @@ export function VinylTurntable({
   // Lazily create and cleanly dispose the Web Audio scratch + music track engine
   useEffect(() => {
     const engine = new TurntableAudioEngine();
-    engine.setVolume(0.72);
+    engine.setVolume(0.15);
     audioRef.current = engine;
     return () => {
       engine.dispose();
@@ -80,11 +80,11 @@ export function VinylTurntable({
     audioRef.current?.setVolume(volume / 100);
   }, [volume]);
 
-  // Sync active audio playback with Play/Stop, viewport visibility, and incoming flight
+  // Sync active audio playback with Play/Stop and incoming flight (keeps playing smoothly across all page sections!)
   useEffect(() => {
-    const shouldAudioPlay = isPlaying && inView && !incomingFlight && !isScratching;
+    const shouldAudioPlay = isPlaying && !incomingFlight && !isScratching;
     audioRef.current?.setPlaying(shouldAudioPlay);
-  }, [isPlaying, inView, incomingFlight, isScratching]);
+  }, [isPlaying, incomingFlight, isScratching]);
 
   // Latch exact handoff angle when a flying vinyl lands from Section 2
   useEffect(() => {
@@ -178,7 +178,7 @@ export function VinylTurntable({
     setIsPlaying((prev) => {
       const next = !prev;
       setTonearmEngaged(next);
-      audioRef.current?.setPlaying(next && inView && !isScratching);
+      audioRef.current?.setPlaying(next && !isScratching);
       return next;
     });
   };
