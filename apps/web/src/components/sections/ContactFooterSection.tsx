@@ -4,18 +4,110 @@ import { useEffect, useRef, useState } from 'react';
 import { PROFILE } from '@/data/profile';
 import { SolidSocialIcon } from '@/components/ui/SocialIcon';
 
+type TogetherPhase = 'idle' | 'drifted' | 'floating';
+
 export function ContactFooterSection() {
   const { contact } = PROFILE;
+  const footerRef = useRef<HTMLElement | null>(null);
+  const headlineRef = useRef<HTMLHeadingElement | null>(null);
   const [copiedPopup, setCopiedPopup] = useState(false);
+  const [togetherPhase, setTogetherPhase] = useState<TogetherPhase>('idle');
+  const [reducedMotion, setReducedMotion] = useState(false);
   const timerRef = useRef<number | null>(null);
+  const driftTimerRef = useRef<number | null>(null);
+  const floatTimerRef = useRef<number | null>(null);
+  const inZoneRef = useRef(false);
 
   useEffect(() => {
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const syncMotion = () => setReducedMotion(mq.matches);
+    syncMotion();
+    mq.addEventListener('change', syncMotion);
+    return () => mq.removeEventListener('change', syncMotion);
+  }, []);
+
+  useEffect(() => {
+    const clearTogetherTimers = () => {
+      if (driftTimerRef.current !== null) {
+        window.clearTimeout(driftTimerRef.current);
+        driftTimerRef.current = null;
+      }
+      if (floatTimerRef.current !== null) {
+        window.clearTimeout(floatTimerRef.current);
+        floatTimerRef.current = null;
+      }
+    };
+
+    const startTogetherSequence = () => {
+      if (inZoneRef.current) return;
+      inZoneRef.current = true;
+      clearTogetherTimers();
+      // Brief 600ms beat on arrival, then slow smooth sine drift -> continuous zero-gravity float
+      driftTimerRef.current = window.setTimeout(() => {
+        driftTimerRef.current = null;
+        setTogetherPhase('drifted');
+        floatTimerRef.current = window.setTimeout(() => {
+          floatTimerRef.current = null;
+          setTogetherPhase('floating');
+        }, 1850);
+      }, 600);
+    };
+
+    const resetTogetherSequence = () => {
+      if (!inZoneRef.current) return;
+      inZoneRef.current = false;
+      clearTogetherTimers();
+      setTogetherPhase('idle');
+    };
+
+    const checkContactPresence = () => {
+      if (reducedMotion) return;
+      const targetEl = headlineRef.current ?? footerRef.current;
+      if (!targetEl) return;
+
+      const rect = targetEl.getBoundingClientRect();
+      const vh = window.innerHeight || 800;
+      const atPageBottom =
+        window.scrollY > 40 &&
+        window.scrollY + vh >= document.documentElement.scrollHeight - 40;
+      const reachedContact = (rect.top <= vh * 0.88 && rect.bottom >= 0) || atPageBottom;
+      const leftContactUpward = rect.top > vh * 0.98 && !atPageBottom;
+
+      if (reachedContact) {
+        startTogetherSequence();
+      } else if (leftContactUpward) {
+        resetTogetherSequence();
+      }
+    };
+
+    const targetEl = headlineRef.current ?? footerRef.current;
+    let observer: IntersectionObserver | null = null;
+    if (targetEl && typeof IntersectionObserver !== 'undefined') {
+      observer = new IntersectionObserver(
+        () => {
+          checkContactPresence();
+        },
+        { threshold: [0, 0.15, 0.5] },
+      );
+      observer.observe(targetEl);
+    }
+
+    checkContactPresence();
+    window.addEventListener('scroll', checkContactPresence, { passive: true });
+    window.addEventListener('resize', checkContactPresence, { passive: true });
+
     return () => {
+      // Always reset inZoneRef on cleanup so React StrictMode double-mount re-arms cleanly
+      inZoneRef.current = false;
+      clearTogetherTimers();
+      observer?.disconnect();
+      window.removeEventListener('scroll', checkContactPresence);
+      window.removeEventListener('resize', checkContactPresence);
       if (timerRef.current !== null) {
         window.clearTimeout(timerRef.current);
       }
     };
-  }, []);
+  }, [reducedMotion]);
 
   const handleCopyEmail = async () => {
     let copied = false;
@@ -53,9 +145,17 @@ export function ContactFooterSection() {
     }, 2800);
   };
 
+  const isDrifted = !reducedMotion && togetherPhase !== 'idle';
+  const isFloating = !reducedMotion && togetherPhase === 'floating';
+  const togetherMatch = /^(.*?)(together\.?)$/i.exec(contact.headline);
+  const headlinePrefix = togetherMatch ? togetherMatch[1] : `${contact.headline} `;
+  const headlineTail = togetherMatch ? togetherMatch[2] : '';
+  const tailPeriod = headlineTail.endsWith('.') ? '.' : '';
+
   return (
     <>
       <footer
+        ref={footerRef}
         id="contact"
         aria-label="Contact and Footer"
         className="relative w-full overflow-hidden bg-[#0A0A0A] text-white px-4 md:px-9 pt-16 md:pt-24 pb-5"
@@ -79,8 +179,46 @@ export function ContactFooterSection() {
             </div>
 
             <div className="relative z-10 max-w-[980px] [text-shadow:0_2px_22px_rgba(10,10,10,0.95)]">
-              <h2 className="text-[clamp(36px,5.6vw,76px)] font-extrabold leading-[1.03] tracking-[-0.035em] text-white">
-                {contact.headline}
+              <h2
+                ref={headlineRef}
+                className="text-[clamp(36px,5.6vw,76px)] font-extrabold leading-[1.03] tracking-[-0.035em] text-white"
+              >
+                {headlineTail ? (
+                  <>
+                    {headlinePrefix}
+                    <span className="inline-block whitespace-nowrap">
+                      <span>to</span>
+                      <span
+                        className="inline-block will-change-transform transition-transform duration-[1800ms]"
+                        style={{
+                          transform: isDrifted
+                            ? 'translate3d(0.04em, -0.14em, 0) rotate(-1.6deg)'
+                            : 'translate3d(0px, 0px, 0) rotate(0deg)',
+                          transitionTimingFunction: 'cubic-bezier(0.37, 0, 0.63, 1)',
+                        }}
+                      >
+                        <span className={`inline-block ${isFloating ? 'ag-float-get' : ''}`}>
+                          get
+                        </span>
+                      </span>
+                      <span
+                        className="inline-block will-change-transform transition-transform duration-[1800ms]"
+                        style={{
+                          transform: isDrifted
+                            ? 'translate3d(0.11em, 0.13em, 0) rotate(1.6deg)'
+                            : 'translate3d(0px, 0px, 0) rotate(0deg)',
+                          transitionTimingFunction: 'cubic-bezier(0.37, 0, 0.63, 1)',
+                        }}
+                      >
+                        <span className={`inline-block ${isFloating ? 'ag-float-her' : ''}`}>
+                          her{tailPeriod}
+                        </span>
+                      </span>
+                    </span>
+                  </>
+                ) : (
+                  contact.headline
+                )}
               </h2>
 
               <p className="text-[17.5px] md:text-[18.5px] font-medium leading-[1.56] tracking-[-0.015em] text-white/85 mt-8 max-w-[56ch]">
