@@ -82,8 +82,7 @@ export function useTypewriter({
 
   const currentPhrase = phrases[phraseIndex % phrases.length] ?? '';
   const displayedText = reducedMotion ? phrases[0] ?? '' : currentPhrase.slice(0, charCount);
-  const hasTypedOnce = reducedMotion || charCount > 6 || phraseIndex > 0;
   const revealed = reducedMotion || hasCompletedFirst;
 
-  return { displayedText, hasTypedOnce, hasCompletedFirst: revealed, reducedMotion };
+  return { displayedText, hasCompletedFirst: revealed };
 }

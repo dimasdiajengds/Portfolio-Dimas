@@ -15,7 +15,6 @@
   --rule: rgba(10, 10, 10, 0.9);
   --hairline: rgba(10, 10, 10, 0.1);
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --ease-sheet: cubic-bezier(0.76, 0, 0.18, 1);
   --H: min(44vh, 29vw);
   --cy: 43%;
 }
@@ -51,15 +50,6 @@ body {
   line-height: 1.1;
   letter-spacing: 0.085em;
   text-transform: uppercase;
-}
-
-.box-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  height: 21px;
-  padding: 0 8px;
-  border: 1px solid var(--rule);
 }
 
 /* Mask-slide reveal animation (zero opacity fade) */

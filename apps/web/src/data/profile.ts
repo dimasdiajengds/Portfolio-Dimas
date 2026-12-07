@@ -2,7 +2,6 @@ export const PROFILE = {
   fullName: 'Dimas Di Ajeng Duwi Saputra',
   shortName: 'DIMAS SAPUTRA',
   brandMark: 'D!',
-  eyebrow: 'DIMAS DI AJENG DUWI SAPUTRA / SOFTWARE ENGINEER',
   location: 'Indonesia',
   hero: {
     staticPrefix: 'Engineering',

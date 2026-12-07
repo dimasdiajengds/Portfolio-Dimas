@@ -23,7 +23,6 @@ export interface ProjectMockupSlide {
 
 export interface ProjectItem {
   id: ProjectId;
-  index: number;
   code: string;
   title: string;
   subtitle: string;
@@ -43,7 +42,6 @@ export interface ProjectItem {
   techStack: string[];
   demoUrl: string;
   repoUrl: string;
-  isPlaceholderData: boolean;
 }
 
 export const VINYL_BACKS_SHEET = '/assets/vinyl/vinyl-backs-sheet.webp';
@@ -51,7 +49,6 @@ export const VINYL_BACKS_SHEET = '/assets/vinyl/vinyl-backs-sheet.webp';
 export const PROJECTS: readonly ProjectItem[] = [
   {
     id: 'sebatik',
-    index: 0,
     code: 'D! / 01',
     title: 'SEBATIK',
     subtitle: 'RUMAH BATIK DIGITAL PLATFORM FOR SALES',
@@ -87,11 +84,9 @@ export const PROJECTS: readonly ProjectItem[] = [
     techStack: ['Kotlin', 'Node.js', 'Cloud Storage', 'REST API', 'Firebase', 'Cloud APP Engine', 'Cloud SQL', 'Cloud Run', 'Google Cloud Platforms'],
     demoUrl: '#contact',
     repoUrl: '#contact',
-    isPlaceholderData: true,
   },
   {
     id: 'skynet',
-    index: 1,
     code: 'D! / 02',
     title: 'SKYNET',
     subtitle: 'GENESYS CLOUD CX INTEGRATION',
@@ -125,11 +120,9 @@ export const PROJECTS: readonly ProjectItem[] = [
     techStack: ['Genesys Cloud CX', 'Node.js', 'REST API', 'Webhooks', 'Cloud IVR', 'Cloud Routing', 'Cloud Storage', 'Linux OS', 'Docker'],
     demoUrl: '#contact',
     repoUrl: '#contact',
-    isPlaceholderData: true,
   },
   {
     id: 'psychobot',
-    index: 2,
     code: 'D! / 03',
     title: 'PSYCHOBOT',
     subtitle: 'AI MENTAL HEALTH COMPANION',
@@ -165,11 +158,9 @@ export const PROJECTS: readonly ProjectItem[] = [
     techStack: ['Python', 'NLP / LLM API', 'light GBM', 'Next.js', 'TypeScript', 'Tailwind CSS', 'PostgreSQL', 'Gemini LLM', 'Streamlit',],
     demoUrl: '#contact',
     repoUrl: '#contact',
-    isPlaceholderData: true,
   },
   {
     id: 'javaskripsi',
-    index: 3,
     code: 'D! / 04',
     title: 'NATASHA',
     subtitle: 'DESKTOP APP MANAGEMENT SYSTEM for KOST',
@@ -205,11 +196,9 @@ export const PROJECTS: readonly ProjectItem[] = [
     techStack: ['Java', 'MySQL', 'Desktop UI', 'OOP Architecture', 'Jasper',],
     demoUrl: '#contact',
     repoUrl: '#contact',
-    isPlaceholderData: true,
   },
   {
     id: 'esc',
-    index: 4,
     code: 'D! / 05',
     title: 'ESC',
     subtitle: 'DESKTOP APP FINANCE for EMPLOYEE',
@@ -243,11 +232,9 @@ export const PROJECTS: readonly ProjectItem[] = [
     techStack: ['Java', 'MySQL', 'Desktop UI', 'OOP Architecture', 'Jasper',],
     demoUrl: '#contact',
     repoUrl: '#contact',
-    isPlaceholderData: true,
   },
   {
     id: 'loghub',
-    index: 5,
     code: 'D! / 06',
     title: 'LogHub',
     subtitle: 'CENTRALIZED LOGBOOK, JOURNAL HUB, REMINDER APP, AND ATTENDANCE',
@@ -283,11 +270,9 @@ export const PROJECTS: readonly ProjectItem[] = [
     techStack: ['Next.js', 'React', 'TypeScript', 'Tailwind CSS', 'Prisma', 'Go Language', 'Groq LLM', 'PostgreSQL', 'Caddy', 'Docker'],
     demoUrl: '#contact',
     repoUrl: '#contact',
-    isPlaceholderData: true,
   },
   {
     id: 'grace',
-    index: 6,
     code: 'D! / 07',
     title: 'GRACE',
     subtitle: 'GRC (Governance Risk and Compliance) TOOLS FOR IT RISK',
@@ -323,7 +308,6 @@ export const PROJECTS: readonly ProjectItem[] = [
     techStack: ['React.js', 'TypeScript', 'Vite', 'FastAPI', 'Python', 'PostgreSQL', 'GitLab', 'Ubuntu', 'Docker', 'Llama LLM'],
     demoUrl: '#contact',
     repoUrl: '#contact',
-    isPlaceholderData: true,
   },
 ];
 
