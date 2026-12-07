@@ -11,8 +11,14 @@ export interface ProjectMockupSlide {
   id: string;
   label: string;
   caption: string;
-  /** Optional 16:9 mockup image path (e.g. '/assets/mockups/grace-01.webp') */
+  /** Optional 16:9 mockup image path (e.g. '/assets/mockups/grace-02.webp') */
   imageSrc?: string;
+  /** Optional CSS object-position focal point for panoramic crop framing */
+  objectPosition?: string;
+  /** Optional image sizing mode (defaults to 'cover'; use 'contain' for full-panoramic graphics) */
+  fit?: 'cover' | 'contain';
+  /** Optional slide background color (e.g. '#FFFFFF' for white studio sheets) */
+  bgColor?: string;
 }
 
 export interface ProjectItem {
@@ -30,7 +36,7 @@ export interface ProjectItem {
   backCell: readonly [col: number, row: number];
   /** Optional per-project audio track URL (e.g. '/assets/audio/grace.mp3') for the Section 3 turntable */
   audioSrc?: string;
-  /** Up to 3 widescreen (16:9) mockup showcase slides displayed beneath the project details */
+  /** Up to 2 widescreen (16:9) mockup showcase slides displayed beneath the project details */
   mockups: readonly ProjectMockupSlide[];
   synopsis: string;
   whatIDo: string;
@@ -62,16 +68,16 @@ export const PROJECTS: readonly ProjectItem[] = [
         id: 'sebatik-1',
         label: 'MOBILE STOREFRONT & CATALOG',
         caption: '16:9 mockup slot 01 — Batik mobile catalog & regional discovery screens.',
+        imageSrc: '/assets/mockups/sebatik-01.webp',
+        fit: 'contain',
+        bgColor: '#EEF0F1',
       },
       {
         id: 'sebatik-2',
         label: 'ORDER FLOW & SALES DASHBOARD',
         caption: '16:9 mockup slot 02 — Rumah Batik sales flow & product detail preview.',
-      },
-      {
-        id: 'sebatik-3',
-        label: 'CLOUD BACKEND ARCHITECTURE',
-        caption: '16:9 mockup slot 03 — API service layout & cloud deployment overview.',
+        imageSrc: '/assets/mockups/sebatik-02.webp',
+        objectPosition: '50% 32%',
       },
     ],
     synopsis:
@@ -102,6 +108,9 @@ export const PROJECTS: readonly ProjectItem[] = [
         id: 'skynet-1',
         label: 'GENESYS CLOUD CX ROUTING FLOW',
         caption: '16:9 mockup slot 01 — Omnichannel call routing & architect flow overview.',
+        imageSrc: '/assets/mockups/skynet-01.webp',
+        fit: 'contain',
+        bgColor: '#EEF0F1',
       },
       {
         id: 'skynet-2',
@@ -137,16 +146,16 @@ export const PROJECTS: readonly ProjectItem[] = [
         id: 'psychobot-1',
         label: 'SOCIAL SENTIMENT & AI DETECTION',
         caption: '16:9 mockup slot 01 — Mental health detection flow from social media inputs.',
+        imageSrc: '/assets/mockups/psychobot-01.webp',
+        fit: 'contain',
+        bgColor: '#EEF0F1',
       },
       {
         id: 'psychobot-2',
         label: 'CONVERSATIONAL CHECK-IN UI',
         caption: '16:9 mockup slot 02 — Guided AI dialogue & empathetic prompt interface.',
-      },
-      {
-        id: 'psychobot-3',
-        label: 'SCREENING SUMMARY & INSIGHTS',
-        caption: '16:9 mockup slot 03 — Structured reflection summary & screening metrics.',
+        imageSrc: '/assets/mockups/psychobot-02.webp',
+        objectPosition: '50% 28%',
       },
     ],
     synopsis:
@@ -177,16 +186,16 @@ export const PROJECTS: readonly ProjectItem[] = [
         id: 'natasha-1',
         label: 'KOST MANAGEMENT DESKTOP VIEW',
         caption: '16:9 mockup slot 01 — Room occupancy & tenant management desktop UI.',
+        imageSrc: '/assets/mockups/natasha-01.webp',
+        fit: 'contain',
+        bgColor: '#EEF0F1',
       },
       {
         id: 'natasha-2',
         label: 'FINANCIAL & BILLING LEDGER',
         caption: '16:9 mockup slot 02 — Automated billing, cashflow tracking & receipts.',
-      },
-      {
-        id: 'natasha-3',
-        label: 'RISK SOLUTION RECOMMENDATION',
-        caption: '16:9 mockup slot 03 — Financial risk analysis & recommendation module.',
+        imageSrc: '/assets/mockups/natasha-02.webp',
+        objectPosition: '50% 48%',
       },
     ],
     synopsis:
@@ -217,6 +226,9 @@ export const PROJECTS: readonly ProjectItem[] = [
         id: 'esc-1',
         label: 'CASHIER & FINANCE INTEGRATION',
         caption: '16:9 mockup slot 01 — POS cashier sync & employee finance desktop views.',
+        imageSrc: '/assets/mockups/esc-01.webp',
+        fit: 'contain',
+        bgColor: '#EEF0F1',
       },
       {
         id: 'esc-2',
@@ -252,16 +264,16 @@ export const PROJECTS: readonly ProjectItem[] = [
         id: 'loghub-1',
         label: 'CENTRALIZED LOGBOOK WORKSPACE',
         caption: '16:9 mockup slot 01 — Daily Maganghub logbook & structured journal UI.',
+        imageSrc: '/assets/mockups/loghub-01.webp',
+        fit: 'contain',
+        bgColor: '#EEF0F1',
       },
       {
         id: 'loghub-2',
         label: 'ATTENDANCE & REMINDER SYSTEM',
         caption: '16:9 mockup slot 02 — Daily check-in tracker & automated reminder flow.',
-      },
-      {
-        id: 'loghub-3',
-        label: 'ACTIVITY TIMELINE & EXPORT',
-        caption: '16:9 mockup slot 03 — Chronological filtering & exportable reports.',
+        imageSrc: '/assets/mockups/loghub-02.webp',
+        objectPosition: '50% 42%',
       },
     ],
     synopsis:
@@ -292,16 +304,16 @@ export const PROJECTS: readonly ProjectItem[] = [
         id: 'grace-1',
         label: 'IT RISK MANAGEMENT DASHBOARD',
         caption: '16:9 mockup slot 01 — Internal IT Risk governance overview for XLSMART.',
+        imageSrc: '/assets/mockups/grace-01.webp',
+        fit: 'contain',
+        bgColor: '#EEF0F1',
       },
       {
         id: 'grace-2',
         label: 'GRC COMPLIANCE & ASSESSMENT',
         caption: '16:9 mockup slot 02 — Risk register matrix & mitigation workflow view.',
-      },
-      {
-        id: 'grace-3',
-        label: 'AUDIT TRAIL & SYSTEM ANALYTICS',
-        caption: '16:9 mockup slot 03 — Role-based reporting & compliance analytics.',
+        imageSrc: '/assets/mockups/grace-02.webp',
+        objectPosition: '50% 45%',
       },
     ],
     synopsis:

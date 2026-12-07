@@ -5,6 +5,8 @@ import {
   type PointerEvent as ReactPointerEvent,
   useCallback,
   useEffect,
+  useLayoutEffect,
+  useMemo,
   useRef,
   useState,
 } from 'react';
@@ -15,26 +17,32 @@ interface ProjectMockupCarouselProps {
   project: ProjectItem;
 }
 
-const MAX_SLIDES = 3;
+const MAX_SLIDES = 2;
 const AUTO_SLIDE_MS = 3000;
-const MANUAL_SLIDE_TRANSITION = 'transform 620ms cubic-bezier(0.22, 1, 0.36, 1)';
-const AUTO_SLIDE_TRANSITION = 'transform 1050ms cubic-bezier(0.22, 1, 0.36, 1)';
+const MANUAL_TRANSITION_MS = 620;
+const AUTO_TRANSITION_MS = 1050;
+const MANUAL_SLIDE_TRANSITION = `transform ${MANUAL_TRANSITION_MS}ms cubic-bezier(0.22, 1, 0.36, 1)`;
+const AUTO_SLIDE_TRANSITION = `transform ${AUTO_TRANSITION_MS}ms cubic-bezier(0.22, 1, 0.36, 1)`;
 
 /**
- * Centered compact panoramic borderless mockup showcase carousel (max 3 slides per project).
- * - Automatically advances right-to-left every 3 seconds with a gentler glide & seamless cloned-tail wrap
- * - Smooth GPU translate3d transitions + 1:1 hold & drag left/right with rubberband edge resistance
+ * Centered compact panoramic borderless mockup showcase carousel (max 2 slides per project).
+ * - Seamless bi-directional infinite loop across drag, flick, keyboard arrows, and auto-slide
+ * - Clones both ends ([last, ...slides, first]) so dragging past either edge wraps continuously
  * - Centered small dot -> cute horizontal cobalt oval slide indicators
  */
 export function ProjectMockupCarousel({ project }: ProjectMockupCarouselProps) {
   const slides = project.mockups.slice(0, MAX_SLIDES);
   const slideCount = slides.length;
-  // Append a clone of slide 0 so looping from the last slide back to 0 glides seamlessly right-to-left
-  const renderSlides = slideCount > 1 ? [...slides, slides[0]] : slides;
+  const hasLoop = slideCount > 1;
+  // Clone both tail onto head and head onto tail so dragging past either edge loops infinitely
+  const renderSlides = hasLoop
+    ? [slides[slideCount - 1], ...slides, slides[0]]
+    : slides;
 
   const [activeSlide, setActiveSlide] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
+  const [isPageVisible, setIsPageVisible] = useState(true);
   const [interactNonce, setInteractNonce] = useState(0);
 
   const viewportRef = useRef<HTMLDivElement | null>(null);
@@ -44,6 +52,14 @@ export function ProjectMockupCarousel({ project }: ProjectMockupCarouselProps) {
   const activeSlideRef = useRef(0);
   activeSlideRef.current = activeSlide;
   const pendingWrapTimerRef = useRef<number | null>(null);
+  const pendingWrapRealSlotRef = useRef<number | null>(null);
+
+  const initialTrackStyle = useMemo(
+    () => ({
+      transform: `translate3d(${-(hasLoop ? 1 : 0) * 100}%, 0, 0)`,
+    }),
+    [hasLoop, project.id],
+  );
 
   const dragRef = useRef({
     active: false,
@@ -61,10 +77,11 @@ export function ProjectMockupCarousel({ project }: ProjectMockupCarouselProps) {
       window.clearTimeout(pendingWrapTimerRef.current);
       pendingWrapTimerRef.current = null;
     }
+    pendingWrapRealSlotRef.current = null;
   }, []);
 
-  // Reset cleanly to slide 0 whenever the active project switches
-  useEffect(() => {
+  // Reset cleanly to slide 0 (track slot 1 when looping) whenever the active project switches
+  useLayoutEffect(() => {
     clearPendingWrap();
     setActiveSlide(0);
     activeSlideRef.current = 0;
@@ -73,62 +90,112 @@ export function ProjectMockupCarousel({ project }: ProjectMockupCarouselProps) {
     const track = trackRef.current;
     if (track) {
       track.style.transition = 'none';
-      track.style.transform = 'translate3d(0%, 0, 0)';
+      track.style.transform = `translate3d(${-(hasLoop ? 1 : 0) * 100}%, 0, 0)`;
     }
-  }, [clearPendingWrap, project.id]);
+  }, [clearPendingWrap, hasLoop, project.id]);
 
   useEffect(() => clearPendingWrap, [clearPendingWrap]);
 
   const snapToSlide = useCallback(
     (nextIndex: number, isAutoStep = false) => {
-      clearPendingWrap();
       const track = trackRef.current;
-      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const transitionCss = isAutoStep ? AUTO_SLIDE_TRANSITION : MANUAL_SLIDE_TRANSITION;
-
-      // Seamless right-to-left wrap when advancing past the last slide
-      if (isAutoStep && slideCount > 1 && nextIndex >= slideCount) {
-        setActiveSlide(0);
-        activeSlideRef.current = 0;
-
-        if (track) {
-          if (reduced) {
-            track.style.transition = 'none';
-            track.style.transform = 'translate3d(0%, 0, 0)';
-          } else {
-            track.style.transition = transitionCss;
-            track.style.transform = `translate3d(${-slideCount * 100}%, 0, 0)`;
-            pendingWrapTimerRef.current = window.setTimeout(() => {
-              pendingWrapTimerRef.current = null;
-              if (trackRef.current && !dragRef.current.active) {
-                trackRef.current.style.transition = 'none';
-                trackRef.current.style.transform = 'translate3d(0%, 0, 0)';
-              }
-            }, 1080);
-          }
-        }
-        return;
+      // Flush any in-flight clone wrap back onto its real track slot before launching the next glide
+      if (pendingWrapTimerRef.current !== null && pendingWrapRealSlotRef.current !== null && track) {
+        const realSlot = pendingWrapRealSlotRef.current;
+        clearPendingWrap();
+        track.style.transition = 'none';
+        track.style.transform = `translate3d(${-realSlot * 100}%, 0, 0)`;
+        void track.offsetWidth;
+      } else {
+        clearPendingWrap();
       }
 
-      const clamped = Math.max(0, Math.min(slideCount - 1, nextIndex));
-      setActiveSlide(clamped);
-      activeSlideRef.current = clamped;
+      if (slideCount === 0) return;
+
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const transitionCss = isAutoStep ? AUTO_SLIDE_TRANSITION : MANUAL_SLIDE_TRANSITION;
+      const transitionWaitMs = (isAutoStep ? AUTO_TRANSITION_MS : MANUAL_TRANSITION_MS) + 30;
 
       if (!isAutoStep) {
         setInteractNonce((n) => n + 1);
       }
 
+      // Single-slide fallback
+      if (!hasLoop) {
+        setActiveSlide(0);
+        activeSlideRef.current = 0;
+        if (track) {
+          track.style.transition = reduced ? 'none' : transitionCss;
+          track.style.transform = 'translate3d(0%, 0, 0)';
+        }
+        return;
+      }
+
+      // Bi-directional seamless wrap when stepping before slide 0 or past the last slide
+      if (nextIndex >= slideCount || nextIndex < 0) {
+        const wrappedLogical = ((nextIndex % slideCount) + slideCount) % slideCount;
+        const cloneSlot = nextIndex >= slideCount ? slideCount + 1 : 0;
+        const realSlot = wrappedLogical + 1;
+
+        setActiveSlide(wrappedLogical);
+        activeSlideRef.current = wrappedLogical;
+
+        if (track) {
+          if (reduced) {
+            track.style.transition = 'none';
+            track.style.transform = `translate3d(${-realSlot * 100}%, 0, 0)`;
+          } else {
+            pendingWrapRealSlotRef.current = realSlot;
+            track.style.transition = transitionCss;
+            track.style.transform = `translate3d(${-cloneSlot * 100}%, 0, 0)`;
+            pendingWrapTimerRef.current = window.setTimeout(() => {
+              pendingWrapTimerRef.current = null;
+              pendingWrapRealSlotRef.current = null;
+              if (trackRef.current && !dragRef.current.active) {
+                trackRef.current.style.transition = 'none';
+                trackRef.current.style.transform = `translate3d(${-realSlot * 100}%, 0, 0)`;
+              }
+            }, transitionWaitMs);
+          }
+        }
+        return;
+      }
+
+      const targetLogical = nextIndex;
+      const targetSlot = targetLogical + 1;
+      setActiveSlide(targetLogical);
+      activeSlideRef.current = targetLogical;
+
       if (track) {
         track.style.transition = reduced ? 'none' : transitionCss;
-        track.style.transform = `translate3d(${-clamped * 100}%, 0, 0)`;
+        track.style.transform = `translate3d(${-targetSlot * 100}%, 0, 0)`;
       }
     },
-    [clearPendingWrap, slideCount],
+    [clearPendingWrap, hasLoop, slideCount],
   );
 
-  // Auto-slide every 5 seconds right-to-left (pauses when off-screen, hovered, or dragging)
   useEffect(() => {
-    if (slideCount <= 1 || !inView || isDragging || isHovered) return;
+    const handleVisibility = () => {
+      const visible = document.visibilityState !== 'hidden';
+      setIsPageVisible(visible);
+      if (!visible) {
+        clearPendingWrap();
+        const track = trackRef.current;
+        if (track) {
+          const slot = activeSlideRef.current + (hasLoop ? 1 : 0);
+          track.style.transition = 'none';
+          track.style.transform = `translate3d(${-slot * 100}%, 0, 0)`;
+        }
+      }
+    };
+    handleVisibility();
+    document.addEventListener('visibilitychange', handleVisibility);
+    return () => document.removeEventListener('visibilitychange', handleVisibility);
+  }, [clearPendingWrap, hasLoop]);
+
+  // Auto-slide every 3 seconds right-to-left (pauses when hidden, off-screen, hovered, or dragging)
+  useEffect(() => {
+    if (slideCount <= 1 || !inView || isDragging || isHovered || !isPageVisible) return;
 
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduced) return;
@@ -138,7 +205,7 @@ export function ProjectMockupCarousel({ project }: ProjectMockupCarouselProps) {
     }, AUTO_SLIDE_MS);
 
     return () => window.clearInterval(intervalId);
-  }, [slideCount, inView, isDragging, isHovered, interactNonce, snapToSlide]);
+  }, [slideCount, inView, isDragging, isHovered, isPageVisible, interactNonce, snapToSlide]);
 
   const handlePointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
     if (e.button !== 0 || slideCount <= 1) return;
@@ -149,6 +216,7 @@ export function ProjectMockupCarousel({ project }: ProjectMockupCarouselProps) {
     clearPendingWrap();
     const width = viewport.getBoundingClientRect().width || 1;
     const idx = activeSlideRef.current;
+    const slot = idx + (hasLoop ? 1 : 0);
 
     dragRef.current = {
       active: true,
@@ -169,7 +237,7 @@ export function ProjectMockupCarousel({ project }: ProjectMockupCarouselProps) {
 
     // Ensure visual track matches current logical index immediately if grabbed mid-wrap
     track.style.transition = 'none';
-    track.style.transform = `translate3d(${-idx * width}px, 0, 0)`;
+    track.style.transform = `translate3d(${-slot * width}px, 0, 0)`;
     setIsDragging(true);
   };
 
@@ -177,6 +245,10 @@ export function ProjectMockupCarousel({ project }: ProjectMockupCarouselProps) {
     const d = dragRef.current;
     const track = trackRef.current;
     if (!d.active || d.pointerId !== e.pointerId || !track) return;
+    if (e.pointerType === 'mouse' && (e.buttons & 1) === 0) {
+      finishDrag(e);
+      return;
+    }
 
     const now = performance.now();
     const dtMs = Math.max(4, now - d.lastTime);
@@ -186,16 +258,14 @@ export function ProjectMockupCarousel({ project }: ProjectMockupCarouselProps) {
     d.lastTime = now;
 
     const rawDx = e.clientX - d.startX;
-    const idx = activeSlideRef.current;
+    const slot = activeSlideRef.current + (hasLoop ? 1 : 0);
 
-    let dampedDx = rawDx;
-    if ((idx === 0 && rawDx > 0) || (idx === slideCount - 1 && rawDx < 0)) {
-      dampedDx = rawDx * 0.26;
-    }
+    // 1:1 unrestricted movement clamped to single-slide span so cloned edge neighbors reveal cleanly
+    const clampedDx = Math.max(-d.viewportWidth, Math.min(d.viewportWidth, rawDx));
 
-    d.currentDx = dampedDx;
-    const basePx = -idx * d.viewportWidth;
-    track.style.transform = `translate3d(${(basePx + dampedDx).toFixed(2)}px, 0, 0)`;
+    d.currentDx = clampedDx;
+    const basePx = -slot * d.viewportWidth;
+    track.style.transform = `translate3d(${(basePx + clampedDx).toFixed(2)}px, 0, 0)`;
   };
 
   const finishDrag = (e: ReactPointerEvent<HTMLDivElement>) => {
@@ -216,14 +286,14 @@ export function ProjectMockupCarousel({ project }: ProjectMockupCarouselProps) {
     const thresholdPx = d.viewportWidth * 0.14;
     const flickVelocity = 0.32;
 
-    let target = idx;
+    let stepDelta = 0;
     if (d.currentDx < -thresholdPx || d.velocityX < -flickVelocity) {
-      target = Math.min(slideCount - 1, idx + 1);
+      stepDelta = 1;
     } else if (d.currentDx > thresholdPx || d.velocityX > flickVelocity) {
-      target = Math.max(0, idx - 1);
+      stepDelta = -1;
     }
 
-    snapToSlide(target);
+    snapToSlide(idx + stepDelta);
   };
 
   const handleKeyDown = (e: ReactKeyboardEvent<HTMLDivElement>) => {
@@ -240,7 +310,7 @@ export function ProjectMockupCarousel({ project }: ProjectMockupCarouselProps) {
 
   return (
     <div
-      className="mt-2 md:mt-3 mx-auto w-full max-w-[1380px]"
+      className="mt-14 md:mt-20 lg:mt-24 mx-auto w-full max-w-[1380px]"
       aria-label={`${project.title} mockup showcase`}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
@@ -264,26 +334,44 @@ export function ProjectMockupCarousel({ project }: ProjectMockupCarouselProps) {
       >
         <div
           ref={trackRef}
+          style={initialTrackStyle}
           className="flex w-full h-full will-change-transform"
         >
           {renderSlides.map((slide, renderIdx) => {
-            const logicalIdx = renderIdx % slideCount;
-            const isClone = renderIdx >= slideCount;
+            const logicalIdx = hasLoop
+              ? (renderIdx - 1 + slideCount) % slideCount
+              : renderIdx;
+            const isHeadClone = hasLoop && renderIdx === 0;
+            const isTailClone = hasLoop && renderIdx === renderSlides.length - 1;
+            const isClone = isHeadClone || isTailClone;
+            const slideKey = isHeadClone
+              ? `${slide.id}-head-clone`
+              : isTailClone
+                ? `${slide.id}-tail-clone`
+                : slide.id;
             return (
               <div
-                key={isClone ? `${slide.id}-clone` : slide.id}
+                key={slideKey}
                 aria-hidden={isClone}
-                className="relative w-full h-full shrink-0 overflow-hidden bg-[var(--sheet)]"
+                style={slide.bgColor ? { backgroundColor: slide.bgColor } : undefined}
+                className={`relative w-full h-full shrink-0 overflow-hidden bg-[var(--sheet)] ${
+                  slide.bgColor?.toUpperCase() === '#FFFFFF'
+                    ? 'rounded-[14px] ring-1 ring-inset ring-[var(--ink)]/[0.065]'
+                    : ''
+                }`}
               >
                 {slide.imageSrc ? (
                   /* eslint-disable-next-line @next/next/no-img-element */
                   <img
                     src={slide.imageSrc}
-                    alt={`${project.title} — ${slide.label}`}
+                    alt={`${project.title} - ${slide.label}`}
                     draggable={false}
-                    loading="lazy"
+                    loading="eager"
                     decoding="async"
-                    className="w-full h-full object-cover pointer-events-none select-none"
+                    style={slide.objectPosition ? { objectPosition: slide.objectPosition } : undefined}
+                    className={`w-full h-full ${
+                      slide.fit === 'contain' ? 'object-contain' : 'object-cover'
+                    } pointer-events-none select-none`}
                   />
                 ) : (
                   /* Clean Borderless Panoramic Mockup Placeholder Slot */
