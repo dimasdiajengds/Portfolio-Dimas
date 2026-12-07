@@ -6,25 +6,9 @@
   max-height: 1080px;
   background-color: var(--paper);
   overflow: hidden;
+  contain: layout style paint;
   user-select: none;
   -webkit-user-select: none;
-}
-
-/* Section subtle header indicator below fixed navbar */
-.sectionMeta {
-  position: absolute;
-  top: 84px;
-  left: 36px;
-  right: 36px;
-  z-index: 25;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  pointer-events: none;
-}
-
-.sectionMetaHint {
-  color: var(--muted);
 }
 
 /* Giant Vertical Halftone Background Typography: PORT / FOLIO */
@@ -41,8 +25,8 @@
   pointer-events: none;
   color: transparent;
   background-image:
-    radial-gradient(circle at 50% 50%, rgba(10, 10, 10, 0.22) 0 36%, transparent 40%),
-    linear-gradient(rgba(10, 10, 10, 0.06), rgba(10, 10, 10, 0.06));
+    radial-gradient(circle at 50% 50%, rgba(31, 63, 176, 0.28) 0 36%, transparent 40%),
+    linear-gradient(rgba(31, 63, 176, 0.06), rgba(31, 63, 176, 0.06));
   background-size: 3px 3px, 100% 100%;
   -webkit-background-clip: text;
   background-clip: text;
@@ -58,20 +42,27 @@
   top: 10vh;
 }
 
-/* Soft Floor Shadow beneath the curved bowl shelf */
+/* Soft Floor Shadow beneath the curved bowl shelf (replaces expensive per-frame drop-shadow filter) */
 .floorShadow {
   position: absolute;
   left: 50%;
-  top: calc(var(--cy) + var(--H) * 0.49);
+  top: calc(var(--cy) + var(--H) * 0.47);
   width: min(96vw, calc(var(--H) * 3.9));
-  height: calc(var(--H) * 0.24);
+  height: calc(var(--H) * 0.28);
   transform: translateX(-50%);
-  background: radial-gradient(
-    50% 50% at 50% 40%,
-    rgba(40, 32, 20, 0.28),
-    rgba(40, 32, 20, 0.09) 55%,
-    transparent 72%
-  );
+  background:
+    radial-gradient(
+      24% 48% at 50% 34%,
+      rgba(20, 16, 10, 0.22),
+      rgba(20, 16, 10, 0.06) 58%,
+      transparent 76%
+    ),
+    radial-gradient(
+      50% 50% at 50% 42%,
+      rgba(40, 32, 20, 0.24),
+      rgba(40, 32, 20, 0.08) 55%,
+      transparent 72%
+    );
   pointer-events: none;
   z-index: 2;
 }
@@ -94,6 +85,7 @@
   height: calc(var(--H) + 100px);
   perspective: 1400px;
   perspective-origin: 50% 50%;
+  contain: layout style;
   z-index: 10;
   touch-action: pan-y;
 }
@@ -115,8 +107,6 @@
   width: 0;
   height: 0;
   transform-style: preserve-3d;
-  --shade: 0;
-  will-change: transform;
 }
 
 .face {
@@ -126,14 +116,6 @@
   background-color: transparent;
   background-repeat: no-repeat;
   pointer-events: auto;
-  filter: brightness(calc(1 - var(--shade) * 0.65));
-}
-
-/* Selective GPU drop-shadow ONLY on active/nearby records (60fps performance budget) */
-.item[data-near="1"] .face {
-  filter:
-    drop-shadow(0 24px 30px rgba(20, 16, 10, 0.28))
-    brightness(calc(1 - var(--shade) * 0.65));
 }
 
 .front {
@@ -151,32 +133,6 @@
   backface-visibility: visible;
   pointer-events: none;
   box-shadow: inset 1px 0 0 rgba(255, 255, 255, 0.14);
-}
-
-/* Play Ring on lower-left corner of active vinyl jacket */
-.playRing {
-  position: absolute;
-  width: 42px;
-  height: 42px;
-  margin-left: -21px;
-  margin-top: -21px;
-  border-radius: 9999px;
-  border: 1.5px solid var(--ink);
-  background: rgba(255, 255, 255, 0.9);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 22;
-  color: var(--ink);
-  padding: 0;
-  will-change: transform;
-  transition: background-color 0.25s var(--ease), border-color 0.25s var(--ease), color 0.25s var(--ease);
-}
-
-.playRing:hover {
-  background: var(--cobalt);
-  border-color: var(--cobalt);
-  color: var(--paper);
 }
 
 /* Caption Grid below active vinyl */
@@ -220,35 +176,35 @@
 
 .titleText {
   font-family: var(--font-inter-tight), system-ui, sans-serif;
-  font-weight: 700;
-  font-size: clamp(28px, 3.4vw, 46px);
-  line-height: 1.08;
-  letter-spacing: -0.02em;
+  font-weight: 800;
+  font-size: clamp(28px, 3.5vw, 48px);
+  line-height: 1.06;
+  letter-spacing: -0.03em;
   color: var(--ink);
 }
 
 .subText {
   font-family: var(--font-inter-tight), system-ui, sans-serif;
-  font-weight: 600;
-  font-size: 9.5px;
-  line-height: 1.2;
-  letter-spacing: 0.24em;
+  font-weight: 700;
+  font-size: 11px;
+  line-height: 1.25;
+  letter-spacing: 0.11em;
   text-transform: uppercase;
   color: var(--muted);
 }
 
 .rule {
-  width: 18px;
-  height: 1px;
+  width: 22px;
+  height: 1.5px;
   background-color: var(--ink);
 }
 
 .yearText {
   font-family: var(--font-inter-tight), system-ui, sans-serif;
-  font-weight: 500;
-  font-size: 10.5px;
+  font-weight: 700;
+  font-size: 11.5px;
   line-height: 1.2;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--ink);
 }
@@ -289,7 +245,7 @@
   transform: translateX(4px);
 }
 
-/* Timeline Ruler (2023 - 2026) */
+/* Timeline Ruler (2024 - 2027) */
 .timeline {
   position: absolute;
   left: 36px;
@@ -332,9 +288,9 @@
   position: absolute;
   top: 25px;
   font-family: var(--font-inter-tight), system-ui, sans-serif;
-  font-weight: 500;
-  font-size: 9.5px;
-  letter-spacing: 0.08em;
+  font-weight: 700;
+  font-size: 11px;
+  letter-spacing: 0.04em;
   color: var(--ink);
   transform: translateX(-50%);
 }
@@ -349,6 +305,7 @@
 
 .timelineDot {
   position: absolute;
+  left: 0;
   top: 12px;
   width: 9px;
   height: 9px;
@@ -357,7 +314,7 @@
   border-radius: 9999px;
   background-color: var(--cobalt);
   pointer-events: none;
-  will-change: left;
+  will-change: transform;
 }
 
 .timelineHit {
@@ -369,32 +326,10 @@
   width: 100%;
 }
 
-/* Bottom quick link to Section 03 */
-.shelfFooterBar {
-  position: absolute;
-  left: 36px;
-  right: 36px;
-  bottom: 14px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  z-index: 22;
-}
-
 /* Mobile Responsive (<= 767px) */
 @media (max-width: 767px) {
   .section {
     min-height: 620px;
-  }
-
-  .sectionMeta {
-    top: 70px;
-    left: 16px;
-    right: 16px;
-  }
-
-  .sectionMetaHint {
-    display: none;
   }
 
   .halftone {
@@ -403,7 +338,12 @@
   }
 
   .titleText {
-    font-size: 27px;
+    font-size: 24px;
+  }
+
+  .subText {
+    white-space: normal;
+    line-height: 1.35;
   }
 
   .arrowBtn {
@@ -424,11 +364,5 @@
     left: 16px;
     right: 16px;
     bottom: 44px;
-  }
-
-  .shelfFooterBar {
-    left: 16px;
-    right: 16px;
-    bottom: 12px;
   }
 }

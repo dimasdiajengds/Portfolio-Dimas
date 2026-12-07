@@ -1,22 +1,60 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { PROFILE } from '@/data/profile';
+import { SolidSocialIcon } from '@/components/ui/SocialIcon';
 
 export function GlobalNavbar() {
-  const [scrolled, setScrolled] = useState(false);
+  const [isLight, setIsLight] = useState(false);
+  const [visible, setVisible] = useState(true);
   const [activeId, setActiveId] = useState<string>('projects');
   const [menuOpen, setMenuOpen] = useState(false);
+  const lastScrollYRef = useRef(0);
 
   useEffect(() => {
+    lastScrollYRef.current = Math.max(0, window.scrollY);
+
     const onScroll = () => {
+      const vh = window.innerHeight || 800;
+      const currentY = Math.max(0, window.scrollY);
+      const delta = currentY - lastScrollYRef.current;
+
+      if (currentY <= 96) {
+        setVisible(true);
+        lastScrollYRef.current = currentY;
+      } else if (delta > 12) {
+        setVisible(false);
+        lastScrollYRef.current = currentY;
+      } else if (delta < -10) {
+        setVisible(true);
+        lastScrollYRef.current = currentY;
+      }
+
       const projectsEl = document.getElementById('projects');
+      const timelineEl = document.getElementById('experience-timeline');
+      const aboutEl = document.getElementById('about');
+      const contactEl = document.getElementById('contact');
+
       if (projectsEl) {
-        const rect = projectsEl.getBoundingClientRect();
-        // Transition navbar to light theme smoothly as user approaches the white section
-        setScrolled(rect.top <= 160);
+        const inLightZone =
+          projectsEl.getBoundingClientRect().top <= 160 &&
+          (!timelineEl || timelineEl.getBoundingClientRect().top > 96);
+        setIsLight(inLightZone);
       } else {
-        setScrolled(window.scrollY > window.innerHeight * 0.78);
+        setIsLight(currentY > vh * 0.78);
+      }
+
+      const atPageBottom =
+        currentY + vh >= document.documentElement.scrollHeight - 40;
+      if (
+        contactEl &&
+        (contactEl.getBoundingClientRect().top <= vh * 0.48 || atPageBottom)
+      ) {
+        setActiveId('contact');
+      } else if (aboutEl && aboutEl.getBoundingClientRect().top <= vh * 0.45) {
+        setActiveId('about');
+      } else {
+        setActiveId('projects');
       }
     };
     onScroll();
@@ -28,58 +66,38 @@ export function GlobalNavbar() {
     };
   }, []);
 
-  useEffect(() => {
-    const ids = PROFILE.navLinks.map((l) => l.id);
-    const elements = ids
-      .map((id) => document.getElementById(id))
-      .filter((el): el is HTMLElement => Boolean(el));
-
-    if (elements.length === 0 || typeof IntersectionObserver === 'undefined') return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((e) => e.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-        if (visible[0]?.target.id) {
-          setActiveId(visible[0].target.id);
-        }
-      },
-      { rootMargin: '-30% 0px -50% 0px', threshold: [0, 0.25, 0.5] },
-    );
-
-    elements.forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
-  }, []);
+  const showHeader = visible || menuOpen;
 
   return (
     <>
       <header
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ease-out ${
-          scrolled
+        className={`fixed top-0 left-0 right-0 z-50 transition-[transform,background-color,border-color] duration-[500ms] will-change-transform motion-reduce:transition-none ${
+          showHeader ? '' : 'pointer-events-none'
+        } ${
+          isLight
             ? 'bg-white/95 border-b border-[var(--hairline)]'
             : 'bg-transparent border-b border-transparent'
         }`}
+        style={{
+          transform: showHeader ? 'translate3d(0, 0, 0)' : 'translate3d(0, -100%, 0)',
+          transitionTimingFunction: 'cubic-bezier(0.4, 0, 0.2, 1)',
+        }}
       >
-        <div className="h-[76px] md:h-[92px] px-5 md:px-12 flex items-center justify-between max-w-[1680px] mx-auto">
+        <div className="h-[76px] md:h-[92px] px-5 md:px-12 flex items-center justify-between md:grid md:grid-cols-[1fr_auto_1fr] max-w-[1680px] mx-auto">
           {/* Left: Minimalist Brand (D! identity) */}
           <a
             href="#hero"
-            className={`flex items-center gap-3.5 group focus:outline-none transition-colors duration-300 ${
-              scrolled ? 'text-[var(--ink)]' : 'text-white'
+            className={`md:justify-self-start flex items-center gap-3.5 group focus:outline-none transition-colors duration-300 ${
+              isLight ? 'text-[var(--ink)]' : 'text-white'
             }`}
             onClick={() => setMenuOpen(false)}
           >
-            <span
-              className={`inline-flex items-center justify-center h-[30px] px-2.5 border-[1.5px] text-[13px] font-bold tracking-[0.04em] leading-none transition-colors duration-300 ${
-                scrolled
-                  ? 'border-[var(--ink)] group-hover:bg-[var(--ink)] group-hover:text-[var(--paper)]'
-                  : 'border-white group-hover:bg-white group-hover:text-[#0A0A0A]'
-              }`}
-            >
-              {PROFILE.brandMark}
-            </span>
-            <span className="text-[14px] md:text-[15px] font-bold tracking-[-0.01em]">
+            <img
+              src={isLight ? '/assets/logo/Light-r2.png' : '/assets/logo/Dark-r2.png'}
+              alt={PROFILE.brandMark}
+              className="h-[30px] w-auto object-contain"
+            />
+            <span className="text-[15px] md:text-[16px] font-bold tracking-[-0.01em]">
               {PROFILE.shortName}
             </span>
           </a>
@@ -87,7 +105,7 @@ export function GlobalNavbar() {
           {/* Center: Clean Minimalist 3-Point Navigation */}
           <nav
             aria-label="Primary Navigation"
-            className="hidden md:flex items-center gap-12"
+            className="hidden md:flex md:justify-self-center items-center gap-12"
           >
             {PROFILE.navLinks.map((link) => {
               const isActive = activeId === link.id;
@@ -95,14 +113,14 @@ export function GlobalNavbar() {
                 <a
                   key={link.id}
                   href={link.href}
-                  className={`relative py-1.5 text-[15px] font-semibold tracking-[-0.01em] transition-colors duration-200 ${
-                    scrolled
+                  className={`relative py-1.5 text-[16px] md:text-[17px] font-bold tracking-[-0.01em] transition-colors duration-200 ${
+                    isLight
                       ? isActive
                         ? 'text-[var(--ink)]'
-                        : 'text-[var(--ink)]/55 hover:text-[var(--ink)]'
+                        : 'text-[var(--ink)]/60 hover:text-[var(--ink)]'
                       : isActive
                         ? 'text-white'
-                        : 'text-white/65 hover:text-white'
+                        : 'text-white/70 hover:text-white'
                   }`}
                 >
                   {link.label}
@@ -116,19 +134,26 @@ export function GlobalNavbar() {
             })}
           </nav>
 
-          {/* Right: Crisp CTA + Mobile 2-line Burger */}
-          <div className="flex items-center gap-4">
-            <a
-              href={PROFILE.navCta.href}
-              className={`hidden md:inline-flex items-center gap-2.5 h-11 px-6 rounded-full text-[13.5px] font-semibold tracking-[-0.01em] transition-colors duration-300 ${
-                scrolled
-                  ? 'bg-[var(--ink)] text-[var(--paper)] hover:bg-[var(--cobalt)]'
-                  : 'bg-white text-[#0A0A0A] hover:bg-[var(--cobalt)] hover:text-white'
-              }`}
-            >
-              <span>{PROFILE.navCta.label}</span>
-              <span aria-hidden="true">↗</span>
-            </a>
+          {/* Right: Solid Social Icons (Light on dark surfaces / Dark on light sections) + Mobile Burger */}
+          <div className="md:justify-self-end flex items-center gap-4">
+            <div className="hidden md:flex items-center gap-4">
+              {PROFILE.headerSocials.map((social) => (
+                <a
+                  key={social.id}
+                  href={social.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={social.name}
+                  className={`inline-flex items-center justify-center w-10 h-10 rounded-full transition-colors duration-300 ${
+                    isLight
+                      ? 'text-[var(--ink)] hover:text-[var(--cobalt)]'
+                      : 'text-white hover:text-[var(--cobalt)]'
+                  }`}
+                >
+                  <SolidSocialIcon id={social.id} />
+                </a>
+              ))}
+            </div>
 
             <button
               type="button"
@@ -136,7 +161,7 @@ export function GlobalNavbar() {
               aria-expanded={menuOpen}
               onClick={() => setMenuOpen((prev) => !prev)}
               className={`md:hidden w-11 h-11 flex flex-col items-center justify-center gap-[7px] transition-colors duration-300 ${
-                scrolled || menuOpen ? 'text-[var(--ink)]' : 'text-white'
+                isLight || menuOpen ? 'text-[var(--ink)]' : 'text-white'
               }`}
             >
               <span
@@ -178,13 +203,21 @@ export function GlobalNavbar() {
 
           <div className="flex items-center justify-between pt-6">
             <span className="text-[13px] font-medium text-[var(--muted)]">{PROFILE.location}</span>
-            <a
-              href={PROFILE.navCta.href}
-              onClick={() => setMenuOpen(false)}
-              className="inline-flex items-center gap-2 h-11 px-6 rounded-full bg-[var(--ink)] text-[var(--paper)] text-[14px] font-semibold"
-            >
-              {PROFILE.navCta.label} ↗
-            </a>
+            <div className="flex items-center gap-4">
+              {PROFILE.headerSocials.map((social) => (
+                <a
+                  key={social.id}
+                  href={social.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={social.name}
+                  onClick={() => setMenuOpen(false)}
+                  className="inline-flex items-center justify-center w-10 h-10 text-[var(--ink)] hover:text-[var(--cobalt)] transition-colors"
+                >
+                  <SolidSocialIcon id={social.id} />
+                </a>
+              ))}
+            </div>
           </div>
         </div>
       </div>

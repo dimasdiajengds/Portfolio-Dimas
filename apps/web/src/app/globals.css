@@ -15,15 +15,14 @@
   --rule: rgba(10, 10, 10, 0.9);
   --hairline: rgba(10, 10, 10, 0.1);
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --ease-sheet: cubic-bezier(0.76, 0, 0.18, 1);
   --H: min(44vh, 29vw);
   --cy: 43%;
 }
 
 @media (max-width: 767px) {
   :root {
-    --H: min(50vw, 34svh);
-    --cy: 43%;
+    --H: min(35vw, 26svh);
+    --cy: 41%;
   }
 }
 
@@ -46,20 +45,11 @@ body {
 
 .lbl {
   font-family: var(--font-inter-tight), system-ui, sans-serif;
-  font-weight: 600;
-  font-size: 10.5px;
-  line-height: 1;
-  letter-spacing: 0.14em;
+  font-weight: 700;
+  font-size: 11.5px;
+  line-height: 1.1;
+  letter-spacing: 0.085em;
   text-transform: uppercase;
-}
-
-.box-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  height: 21px;
-  padding: 0 8px;
-  border: 1px solid var(--rule);
 }
 
 /* Mask-slide reveal animation (zero opacity fade) */
@@ -101,114 +91,49 @@ body {
   animation: caretBlink 0.95s steps(1, end) infinite;
 }
 
-/* Global paper grain overlay (single static layer, zero pointer events) */
+/* Global paper grain overlay (compositor-only alpha, avoids expensive full-screen blend readbacks) */
 .paper-grain {
   position: fixed;
   inset: 0;
   z-index: 40;
   pointer-events: none;
-  mix-blend-mode: multiply;
-  opacity: 0.55;
+  opacity: 0.28;
   background-repeat: repeat;
   background-size: 220px 220px;
+  transform: translateZ(0);
 }
 
-/* Hide native cursor on desktop inside vinyl showcase when custom cursor is active */
-@media (pointer: fine) {
-  .vinyl-cursor-zone,
-  .vinyl-cursor-zone * {
-    cursor: none !important;
+/* Zero-gravity floating keyframes for Contact headline fragments ("get" & "her.") */
+@keyframes agFloatGet {
+  0%, 100% {
+    transform: translate3d(0px, 0px, 0) rotate(0deg);
+  }
+  36% {
+    transform: translate3d(1.2px, -3px, 0) rotate(-0.6deg);
+  }
+  70% {
+    transform: translate3d(-1.2px, 2px, 0) rotate(0.45deg);
   }
 }
 
-/* Custom Cursor (z 100) */
-.custom-cursor {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 58px;
-  height: 58px;
-  margin-left: -29px;
-  margin-top: -29px;
-  pointer-events: none;
-  z-index: 100;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transform: translate3d(-120px, -120px, 0);
-  will-change: transform;
-}
-
-.custom-cursor-ring {
-  position: absolute;
-  inset: 0;
-  border-radius: 9999px;
-  border: 1.5px solid var(--ink);
-  background-color: transparent;
-  transition:
-    transform 0.5s var(--ease),
-    background-color 0.4s var(--ease),
-    border-color 0.4s var(--ease);
-}
-
-.custom-cursor-dot {
-  position: absolute;
-  width: 6px;
-  height: 6px;
-  border-radius: 9999px;
-  background-color: var(--ink);
-  transition: transform 0.4s var(--ease), background-color 0.4s var(--ease);
-}
-
-.custom-cursor-label {
-  position: relative;
-  z-index: 2;
-  color: #FFFFFF;
-  font-family: var(--font-inter-tight), system-ui, sans-serif;
-  font-weight: 600;
-  font-size: 10px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  transform: scale(0);
-  transition: transform 0.45s var(--ease);
-}
-
-.custom-cursor[data-mode="hidden"] .custom-cursor-ring,
-.custom-cursor[data-mode="hidden"] .custom-cursor-dot {
-  transform: scale(0);
-}
-
-.custom-cursor[data-mode="open"] .custom-cursor-ring {
-  transform: scale(1.65);
-  background-color: var(--cobalt);
-  border-color: var(--cobalt);
-}
-
-.custom-cursor[data-mode="open"] .custom-cursor-dot {
-  transform: scale(0);
-}
-
-.custom-cursor[data-mode="open"] .custom-cursor-label {
-  transform: scale(1);
-}
-
-.custom-cursor[data-mode="spine"] .custom-cursor-ring {
-  transform: scale(0.72);
-}
-
-.custom-cursor[data-mode="btn"] .custom-cursor-ring {
-  transform: scale(0.55);
-  border-color: var(--cobalt);
-}
-
-.custom-cursor[data-mode="btn"] .custom-cursor-dot {
-  transform: scale(0);
-}
-
-@media (pointer: coarse) {
-  .custom-cursor {
-    display: none;
+@keyframes agFloatHer {
+  0%, 100% {
+    transform: translate3d(0px, 0px, 0) rotate(0deg);
   }
+  38% {
+    transform: translate3d(1.6px, 2.8px, 0) rotate(0.65deg);
+  }
+  72% {
+    transform: translate3d(-1.2px, -2.4px, 0) rotate(-0.5deg);
+  }
+}
+
+.ag-float-get {
+  animation: agFloatGet 9.6s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
+
+.ag-float-her {
+  animation: agFloatHer 11.2s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -218,7 +143,9 @@ body {
   .animate-mask-up {
     animation-duration: 1ms;
   }
-  .typing-caret {
+  .typing-caret,
+  .ag-float-get,
+  .ag-float-her {
     animation: none;
   }
 }

@@ -1,9 +1,9 @@
 export const PROJECT_COUNT = 7;
 export const COPIES = 5;
 export const TOTAL_SLOTS = PROJECT_COUNT * COPIES; // 35 virtual slim LP records
-export const HALF_TOTAL = TOTAL_SLOTS / 2; // 17.5
-export const PERSPECTIVE = 1400;
-export const VINYL_ASPECT = 1.7; // Matches normalized 1360x800 WebP fronts & 680x400 back cells
+const HALF_TOTAL = TOTAL_SLOTS / 2; // 17.5
+const PERSPECTIVE = 1400;
+const VINYL_ASPECT = 1.7; // Matches normalized 1360x800 WebP fronts & 680x400 back cells
 
 export interface ArcMetrics {
   H: number;
@@ -33,18 +33,18 @@ export function relIndex(v: number, s: number): number {
 /**
  * Smooth bump function B(r): pushes neighboring slim angled vinyls apart smoothly around r = 0.
  */
-export function bumpB(r: number): number {
+function bumpB(r: number): number {
   if (Math.abs(r) < 1) {
     return (r + Math.sin(Math.PI * r) / Math.PI) * 0.5;
   }
   return r >= 0 ? 0.5 : -0.5;
 }
 
-export function arcLengthF(r: number, m: ArcMetrics): number {
+function arcLengthF(r: number, m: ArcMetrics): number {
   return r * (m.slot + m.gap) + (m.dFull - m.slot + 1.4 * m.gap) * bumpB(r);
 }
 
-export function screenScale(u: number, U: number): number {
+function screenScale(u: number, U: number): number {
   return 1 / (1 + Math.pow(Math.abs(u) / U, 1.6));
 }
 
@@ -72,7 +72,7 @@ export function buildArcMetrics(H: number, isMobile: boolean): ArcMetrics {
   return { H, ws, slot, dFull, gap, U, P, XS };
 }
 
-export function lookupXS(u: number, m: ArcMetrics): number {
+function lookupXS(u: number, m: ArcMetrics): number {
   const au = Math.abs(u);
   const idx = au * 0.5;
   const i0 = Math.floor(idx);
@@ -84,7 +84,7 @@ export function lookupXS(u: number, m: ArcMetrics): number {
   return u >= 0 ? mag : -mag;
 }
 
-export interface VinylFrameState {
+interface VinylFrameState {
   visible: boolean;
   x: number;
   y: number;

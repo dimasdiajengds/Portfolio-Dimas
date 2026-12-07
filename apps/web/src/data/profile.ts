@@ -2,9 +2,7 @@ export const PROFILE = {
   fullName: 'Dimas Di Ajeng Duwi Saputra',
   shortName: 'DIMAS SAPUTRA',
   brandMark: 'D!',
-  eyebrow: 'DIMAS DI AJENG DUWI SAPUTRA / SOFTWARE ENGINEER',
   location: 'Indonesia',
-  availability: 'Available for Select Projects',
   hero: {
     staticPrefix: 'Engineering',
     typingPhrases: [
@@ -26,66 +24,107 @@ export const PROFILE = {
     { label: 'About', href: '#about', id: 'about' },
     { label: 'Contact', href: '#contact', id: 'contact' },
   ],
-  navCta: {
-    label: "Let's Talk",
-    href: '#contact',
-  },
+  headerSocials: [
+    { id: 'linkedin', name: 'LinkedIn', href: 'https://www.linkedin.com/in/dimas-di-ajeng-duwi-saputra' },
+    { id: 'instagram', name: 'Instagram', href: 'https://www.instagram.com/dimassaputra_dj' },
+    { id: 'tiktok', name: 'TikTok', href: 'https://www.tiktok.com/@lifelikeatheresnotomorrw' },
+  ],
   about: {
-    sectionLabel: '04 / ABOUT & EXPERIENCE',
-    headline:
-      'Building software that balances architectural clarity with tactile, memorable craft.',
-    paragraphs: [
-      '[PLACEHOLDER] Saya Dimas Di Ajeng Duwi Saputra, seorang pengembang perangkat lunak yang fokus merancang dan membangun sistem digital dari sisi antarmuka hingga arsitektur backend dan cloud.',
-      '[PLACEHOLDER] Berpengalaman mengerjakan proyek lintas domain mulai dari integrasi Genesys Cloud CX, asisten AI percakapan, sistem desktop Java, hingga aplikasi web modern berbasis Next.js dan TypeScript dengan standar performa tinggi.',
-    ],
+    headline: "Hi, I'm\nDimas Saputra.",
+    subheadline:
+      'AI Engineer, Software Engineer, Cloud Engineer, Full-Stack Dev, Systems / Solutions Architect, Product Engineer.',
+    rightHeadline:
+      'I build complete Digital Systems bridging interactive interfaces, scalable Cloud architectures, and practical AI integrations.',
+    rightHeadlineBold: ['digital systems', 'cloud', 'AI'],
+    portraitSrc: '/assets/profile/dimas.webp',
     experiences: [
       {
-        period: '2025 - 2026',
-        role: 'Full-Stack & Product Developer',
-        org: 'Independent & Flagship Works (ESC · LogHub · Grace)',
+        period: '2022 Feb - 2022 Jul',
+        role: 'Data Entry & Database Admin',
+        org: 'Partai Ummat',
         summary:
-          '[PLACEHOLDER] Merancang dan membangun platform web modern, sistem logbook terpusat, serta pengalaman digital brand dengan fokus pada kecepatan dan keterbacaan.',
+          'Managed document data entry and SIPOL web database uploads, verifying records to eliminate errors and duplicates while performing regular security backups and preparing summary reports.',
       },
       {
-        period: '2024',
-        role: 'Lead Developer / Academic Thesis & AI Projects',
-        org: 'NATASHA Pondok Kos · Psychobot',
+        period: '2024 Feb - 2024 Aug',
+        role: 'Cloud Computing Cohort',
+        org: 'Bangkit Academy 2024 By Google, GoTo, Tokopedia, Traveloka - Cloud Computing',
         summary:
-          '[PLACEHOLDER] Mengembangkan sistem manajemen berbasis Java OOP dan mengeksplorasi integrasi percakapan AI untuk aplikasi screening psikologi.',
+          'Deployed scalable JavaScript and Python backends using Compute Engine, Cloud Run, App Engine, Cloud SQL, Cloud Storage, Docker, and IAM to deliver reliable capstone APIs,and also Completed Bangkit Academy on time.',
       },
       {
-        period: '2023',
-        role: 'Cloud & Contact Center Engineer (MSIB)',
-        org: 'Solutif / Genesys Cloud CX (Skynet) · Sebatik',
+        period: '2024 Sep - 2024 Dec',
+        role: 'Systems Solutions Architect & Cloud Engineer',
+        org: 'PT Solutif Tiga Selaras',
         summary:
-          '[PLACEHOLDER] Berkontribusi pada implementasi alur contact center Genesys Cloud melalui program MSIB Kampus Merdeka serta pengembangan platform katalog digital Sebatik.',
+          'Configured Genesys Cloud routing workflows, CRM API integrations, IVR scripts, and chatbots for Skynet to reduce wait times, track KPIs, and uphold strict security standards.',
+      },
+      {
+        period: '2021 Aug - 2025 Aug',
+        role: 'Informatic Engineering Graduated',
+        org: 'Universitas Indraprasta PGRI',
+        summary:
+          'Graduated in Informatics Engineering, mastering structured system development, project leadership, Git, Linux servers, databases, and monitoring tools to deliver reliable IT solutions.',
+      },
+      {
+        period: '2026 Aug - Present',
+        role: 'Full-Stack Dev & DevOps',
+        org: 'Digital Channel - PT. XLSMART Telecom Sejahter tbk. Batch 1 Maganghub',
+        summary:
+          'Developed GRACE end-to-end by migrating its UI and tech stack, designing a modern, interactive interface, building the supporting backend system, implementing custom features requested by the team, and managing internal server deployment and monitoring.',
       },
     ],
     capabilities: [
       {
         category: 'Frontend & Interface',
-        items: ['Next.js (App Router)', 'React 19', 'TypeScript', 'Tailwind CSS', 'CSS 3D & Web Animations'],
+        items: [
+          'Next.js',
+          'React / React.js',
+          'TypeScript',
+          'Tailwind CSS',
+          'Vite',
+          'Kotlin (Android)',
+          'Streamlit',
+          'Desktop UI & Jasper',
+        ],
       },
       {
         category: 'Backend & Systems',
-        items: ['Node.js', 'Java (OOP / Desktop)', 'REST APIs & Webhooks', 'PostgreSQL & MySQL', 'Prisma ORM'],
+        items: [
+          'Node.js',
+          'Python & FastAPI',
+          'Go (Go Language)',
+          'Java & OOP Architecture',
+          'REST APIs & Webhooks',
+          'PostgreSQL & MySQL',
+          'Prisma ORM',
+          'Firebase',
+        ],
       },
       {
         category: 'Cloud & Intelligent Tools',
-        items: ['Genesys Cloud CX', 'AI / LLM Integration', 'Git & Monorepo Tooling', 'Performance Engineering'],
+        items: [
+          'Google Cloud (Run, App Engine)',
+          'Cloud SQL & Cloud Storage',
+          'Genesys Cloud CX (IVR & Routing)',
+          'Docker',
+          'Caddy, Linux OS & Ubuntu',
+          'GitLab',
+          'Gemini, Groq & Llama LLM',
+          'NLP / LLM API & LightGBM',
+        ],
       },
     ],
   },
   contact: {
-    sectionLabel: '05 / CONTACT',
     headline: "Let's build something thoughtful together.",
     subtext:
-      '[PLACEHOLDER] Terbuka untuk peluang kerja full-time, kolaborasi produk, maupun proyek pengembangan web & cloud. Klik email di bawah untuk menyalin langsung.',
-    email: 'dimas.saputra@example.com',
+      'Open for full-time roles, product collaborations, and custom builds across web, mobile, systems, and cloud bringing clean architecture and scalable engineering to your next big idea.',
+    email: 'dimasdduwisaputra@gmail.com',
+    linktree: 'https://linktr.ee/Dimasdduwisaputra',
     socials: [
-      { label: 'GH', name: 'GitHub', href: 'https://github.com/' },
-      { label: 'LI', name: 'LinkedIn', href: 'https://linkedin.com/' },
-      { label: 'IG', name: 'Instagram', href: 'https://instagram.com/' },
+      { id: 'linkedin', name: 'LinkedIn', href: 'https://www.linkedin.com/in/dimas-di-ajeng-duwi-saputra' },
+      { id: 'instagram', name: 'Instagram', href: 'https://www.instagram.com/dimassaputra_dj' },
     ],
   },
 } as const;
