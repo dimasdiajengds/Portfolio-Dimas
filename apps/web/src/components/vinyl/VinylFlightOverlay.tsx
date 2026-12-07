@@ -101,8 +101,8 @@ export function VinylFlightOverlay({ flight, onLand }: VinylFlightOverlayProps) 
       const curScroll = window.scrollY;
       const detailEl = document.getElementById('project-detail');
       if (detailEl) {
-        // Leave clean breathing room below the fixed navbar (76px mobile / 92px desktop)
-        const navClearance = window.innerWidth >= 768 ? 52 : 40;
+        // Scroll slightly into Section 03's generous top padding so narrative + turntable frame comfortably below the navbar
+        const navClearance = window.innerWidth >= 768 ? -64 : -16;
         const rawTop = detailEl.getBoundingClientRect().top + curScroll - navClearance;
         const maxScroll = Math.max(
           0,

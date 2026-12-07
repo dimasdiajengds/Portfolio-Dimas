@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 export interface ExperienceItem {
   readonly period: string;
@@ -65,18 +65,45 @@ function buildDesktopWave(count: number) {
   return { d, points };
 }
 
-function buildMobileWavePath(count: number) {
-  const totalH = Math.max(1, count) * 100;
-  let d = `M 24 0`;
-  for (let i = 0; i < count; i += 1) {
-    const yTop = i * 100;
-    const yMid = yTop + 50;
-    const yEnd = yTop + 100;
-    const bulgeX = i % 2 === 0 ? 36 : 12;
-    d += ` C ${bulgeX} ${yTop + 22}, ${bulgeX} ${yMid - 12}, 24 ${yMid}`;
-    d += ` C ${i % 2 === 0 ? 12 : 36} ${yMid + 12}, ${i % 2 === 0 ? 12 : 36} ${yEnd - 22}, 24 ${yEnd}`;
+const MOBILE_SVG_W = 44;
+const MOBILE_X_CENTER = 22;
+const MOBILE_X_LEFT = 13;
+const MOBILE_X_RIGHT = 31;
+
+interface MobilePoint {
+  x: number;
+  y: number;
+}
+
+function buildMobileWave(nodeYs: readonly number[]) {
+  if (nodeYs.length === 0) {
+    return { d: `M ${MOBILE_X_CENTER} 0 L ${MOBILE_X_CENTER} 120`, totalH: 120, points: [] as MobilePoint[], totalLen: 120 };
   }
-  return { d, totalH };
+
+  const points: MobilePoint[] = nodeYs.map((y, i) => ({
+    x: i % 2 === 0 ? MOBILE_X_LEFT : MOBILE_X_RIGHT,
+    y,
+  }));
+
+  const first = points[0];
+  const last = points[points.length - 1];
+  const leadEndY = Math.max(first.y + 40, last.y + 64);
+
+  // Smooth C1-continuous vertical S-curve entering at center, passing vertically through each crest/trough node
+  const leadMidY = first.y * 0.5;
+  let d = `M ${MOBILE_X_CENTER} 0 C ${MOBILE_X_CENTER} ${leadMidY.toFixed(1)}, ${first.x} ${leadMidY.toFixed(1)}, ${first.x} ${first.y.toFixed(1)}`;
+
+  for (let i = 0; i < points.length - 1; i += 1) {
+    const a = points[i];
+    const b = points[i + 1];
+    const midY = (a.y + b.y) * 0.5;
+    d += ` C ${a.x} ${midY.toFixed(1)}, ${b.x} ${midY.toFixed(1)}, ${b.x} ${b.y.toFixed(1)}`;
+  }
+
+  const tailMidY = (last.y + leadEndY) * 0.5;
+  d += ` C ${last.x} ${tailMidY.toFixed(1)}, ${MOBILE_X_CENTER} ${tailMidY.toFixed(1)}, ${MOBILE_X_CENTER} ${leadEndY.toFixed(1)}`;
+
+  return { d, totalH: Math.ceil(leadEndY), points, totalLen: leadEndY };
 }
 
 /**
@@ -90,16 +117,33 @@ export function ExperienceTimeline({ experiences }: ExperienceTimelineProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const desktopCardsRef = useRef<HTMLDivElement | null>(null);
   const mobileCardsRef = useRef<HTMLDivElement | null>(null);
+  const mobileBadgeRefs = useRef<(HTMLSpanElement | null)[]>([]);
   const desktopFillPathRef = useRef<SVGPathElement | null>(null);
   const desktopHaloPathRef = useRef<SVGPathElement | null>(null);
   const mobileFillPathRef = useRef<SVGPathElement | null>(null);
+  const mobileHaloPathRef = useRef<SVGPathElement | null>(null);
 
   const count = experiences.length;
   const { d: desktopPathD, points: desktopPoints } = useMemo(() => buildDesktopWave(count), [count]);
-  const { d: mobilePathD, totalH: mobileTotalH } = useMemo(() => buildMobileWavePath(count), [count]);
+
+  const [mobileNodeYs, setMobileNodeYs] = useState<number[]>(() =>
+    Array.from({ length: count }, (_, i) => 14 + i * 176),
+  );
+  const { d: mobilePathD, totalH: mobileTotalH, points: mobilePoints } = useMemo(
+    () => buildMobileWave(mobileNodeYs),
+    [mobileNodeYs],
+  );
+  const mobilePathLenRef = useRef<number>(Math.max(1, mobileTotalH));
+  const initialHiddenStrokeStyle = useMemo(
+    () => ({ opacity: 0, visibility: 'hidden' as const }),
+    [],
+  );
 
   const nodeFractionsRef = useRef<number[]>(
     desktopPoints.map((pt) => (pt.x - LEAD_X) / Math.max(1, SVG_W - LEAD_X * 2)),
+  );
+  const mobileNodeFractionsRef = useRef<number[]>(
+    Array.from({ length: count }, (_, i) => (i + 0.5) / Math.max(1, count)),
   );
 
   const [revealedCount, setRevealedCount] = useState(0);
@@ -130,10 +174,49 @@ export function ExperienceTimeline({ experiences }: ExperienceTimelineProps) {
     return () => mq.removeEventListener('change', syncPreference);
   }, [count]);
 
-  // Measure exact desktop curve arc-length fractions for node illumination triggers
+  // Measure actual vertical center Y of each mobile milestone pill badge so SVG wave connects 1:1 with zero stretch
+  useLayoutEffect(() => {
+    const cardsEl = mobileCardsRef.current;
+    if (!cardsEl) return;
+
+    const measureMobileBadges = () => {
+      if (cardsEl.getClientRects().length === 0) return;
+      const cardsRect = cardsEl.getBoundingClientRect();
+      const nextYs: number[] = [];
+      for (let i = 0; i < count; i += 1) {
+        const badge = mobileBadgeRefs.current[i];
+        if (!badge) return;
+        const r = badge.getBoundingClientRect();
+        nextYs.push(Math.round(r.top + r.height * 0.5 - cardsRect.top));
+      }
+      setMobileNodeYs((prev) => {
+        if (prev.length === nextYs.length && prev.every((v, idx) => Math.abs(v - nextYs[idx]) <= 1)) {
+          return prev;
+        }
+        return nextYs;
+      });
+    };
+
+    measureMobileBadges();
+    window.addEventListener('resize', measureMobileBadges, { passive: true });
+    let ro: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== 'undefined') {
+      ro = new ResizeObserver(measureMobileBadges);
+      ro.observe(cardsEl);
+    }
+    return () => {
+      window.removeEventListener('resize', measureMobileBadges);
+      ro?.disconnect();
+    };
+  }, [count]);
+
+  // Measure exact desktop & mobile curve arc-length fractions + true pixel length for mobile stroke dash
   useEffect(() => {
     const fallbackFractions = desktopPoints.map(
       (pt) => (pt.x - LEAD_X) / Math.max(1, SVG_W - LEAD_X * 2),
+    );
+    const fallbackMobileFractions = mobilePoints.map(
+      (pt) => pt.y / Math.max(1, mobileTotalH),
     );
 
     const measurePaths = () => {
@@ -152,6 +235,49 @@ export function ExperienceTimeline({ experiences }: ExperienceTimelineProps) {
               }
               return ((lo + hi) * 0.5) / len;
             });
+          } else {
+            nodeFractionsRef.current = fallbackFractions;
+          }
+        } catch {
+          nodeFractionsRef.current = fallbackFractions;
+        }
+      } else {
+        nodeFractionsRef.current = fallbackFractions;
+      }
+
+      const mFill = mobileFillPathRef.current;
+      const mHalo = mobileHaloPathRef.current;
+      if (mFill && mFill.getClientRects().length > 0) {
+        try {
+          const len = mFill.getTotalLength();
+          if (len > 0) {
+            mobilePathLenRef.current = len;
+            const dash = `${len.toFixed(2)} ${(len + 20).toFixed(2)}`;
+            mFill.style.strokeDasharray = dash;
+            if (mHalo) mHalo.style.strokeDasharray = dash;
+            const p = currentProgressRef.current;
+            const offset = p <= 0.002 ? len : Math.max(0, len * (1 - p));
+            mFill.style.strokeDashoffset = offset.toFixed(2);
+            if (mHalo) mHalo.style.strokeDashoffset = offset.toFixed(2);
+            if (p > 0.002) {
+              mFill.style.visibility = 'visible';
+              mFill.style.opacity = '1';
+              if (mHalo) {
+                mHalo.style.visibility = 'visible';
+                mHalo.style.opacity = '1';
+              }
+            }
+
+            mobileNodeFractionsRef.current = mobilePoints.map((pt) => {
+              let lo = 0;
+              let hi = len;
+              for (let step = 0; step < 18; step += 1) {
+                const mid = (lo + hi) * 0.5;
+                if (mFill.getPointAtLength(mid).y < pt.y) lo = mid;
+                else hi = mid;
+              }
+              return ((lo + hi) * 0.5) / len;
+            });
             return;
           }
         } catch {
@@ -159,16 +285,17 @@ export function ExperienceTimeline({ experiences }: ExperienceTimelineProps) {
         }
       }
 
-      nodeFractionsRef.current = fallbackFractions;
+      mobilePathLenRef.current = Math.max(1, mobileTotalH);
+      mobileNodeFractionsRef.current = fallbackMobileFractions;
     };
 
     measurePaths();
     window.addEventListener('resize', measurePaths, { passive: true });
     return () => window.removeEventListener('resize', measurePaths);
-  }, [desktopPoints]);
+  }, [desktopPoints, mobilePoints, mobileTotalH]);
 
   useEffect(() => {
-    const syncPathStroke = (el: SVGPathElement | null, p: number) => {
+    const syncNormalizedStroke = (el: SVGPathElement | null, p: number) => {
       if (!el) return;
       if (p <= 0.002) {
         el.style.visibility = 'hidden';
@@ -181,12 +308,30 @@ export function ExperienceTimeline({ experiences }: ExperienceTimelineProps) {
       }
     };
 
-    const applyProgress = (p: number) => {
-      const nodeFractions = nodeFractionsRef.current;
+    const syncPixelStroke = (el: SVGPathElement | null, p: number, totalLen: number) => {
+      if (!el) return;
+      if (p <= 0.002) {
+        el.style.visibility = 'hidden';
+        el.style.opacity = '0';
+        el.style.strokeDashoffset = totalLen.toFixed(2);
+      } else {
+        el.style.visibility = 'visible';
+        el.style.opacity = '1';
+        el.style.strokeDashoffset = Math.max(0, totalLen * (1 - p)).toFixed(2);
+      }
+    };
 
-      syncPathStroke(desktopFillPathRef.current, p);
-      syncPathStroke(desktopHaloPathRef.current, p);
-      syncPathStroke(mobileFillPathRef.current, p);
+    const applyProgress = (p: number) => {
+      const isDesktopVisible =
+        desktopCardsRef.current !== null && desktopCardsRef.current.getClientRects().length > 0;
+      const nodeFractions = isDesktopVisible
+        ? nodeFractionsRef.current
+        : mobileNodeFractionsRef.current;
+
+      syncNormalizedStroke(desktopFillPathRef.current, p);
+      syncNormalizedStroke(desktopHaloPathRef.current, p);
+      syncPixelStroke(mobileFillPathRef.current, p, mobilePathLenRef.current);
+      syncPixelStroke(mobileHaloPathRef.current, p, mobilePathLenRef.current);
 
       let nextRevealed = 0;
       for (let i = 0; i < nodeFractions.length; i += 1) {
@@ -247,9 +392,11 @@ export function ExperienceTimeline({ experiences }: ExperienceTimelineProps) {
       const rect = cardsEl.getBoundingClientRect();
       const vh = window.innerHeight || 800;
 
-      // Start smoothly once cards enter the lower viewport (vh * 0.78), complete 100% by the time section sits framed on screen (vh * 0.50)
+      // Start smoothly once cards enter the lower viewport (vh * 0.78), complete 100% smoothly across full scroll span
       const startTop = vh * 0.78;
-      const endTop = isDesktopVisible ? vh * 0.5 : vh * 0.78 - Math.max(240, rect.height * 0.55);
+      const endTop = isDesktopVisible
+        ? vh * 0.5
+        : vh * 0.72 - Math.max(280, rect.height - vh * 0.32);
       const raw = (startTop - rect.top) / Math.max(1, startTop - endTop);
       const atPageBottom =
         window.scrollY + vh >= document.documentElement.scrollHeight - 24;
@@ -281,22 +428,29 @@ export function ExperienceTimeline({ experiences }: ExperienceTimelineProps) {
 
   const handleSelectNode = (idx: number) => {
     setSelectedIdx(idx);
-    const targetFrac = nodeFractionsRef.current[idx] ?? 1;
+    const isDesktopVisible =
+      desktopCardsRef.current !== null && desktopCardsRef.current.getClientRects().length > 0;
+    const fractions = isDesktopVisible ? nodeFractionsRef.current : mobileNodeFractionsRef.current;
+    const targetFrac = fractions[idx] ?? 1;
     if (currentProgressRef.current < targetFrac) {
       const nextP = Math.max(minOverrideRef.current, Math.min(1, targetFrac + 0.02));
       minOverrideRef.current = nextP;
       if (rafIdRef.current === null) {
         currentProgressRef.current = nextP;
-        const offsetStr = `${Math.max(0, 1 - nextP).toFixed(4)}`;
-        for (const el of [
-          desktopFillPathRef.current,
-          desktopHaloPathRef.current,
-          mobileFillPathRef.current,
-        ]) {
+        const normOffset = `${Math.max(0, 1 - nextP).toFixed(4)}`;
+        for (const el of [desktopFillPathRef.current, desktopHaloPathRef.current]) {
           if (el) {
             el.style.visibility = 'visible';
             el.style.opacity = '1';
-            el.style.strokeDashoffset = offsetStr;
+            el.style.strokeDashoffset = normOffset;
+          }
+        }
+        const mOffset = `${Math.max(0, mobilePathLenRef.current * (1 - nextP)).toFixed(2)}`;
+        for (const el of [mobileFillPathRef.current, mobileHaloPathRef.current]) {
+          if (el) {
+            el.style.visibility = 'visible';
+            el.style.opacity = '1';
+            el.style.strokeDashoffset = mOffset;
           }
         }
         revealedCountRef.current = Math.max(revealedCountRef.current, idx + 1);
@@ -494,54 +648,80 @@ export function ExperienceTimeline({ experiences }: ExperienceTimelineProps) {
         </div>
       </div>
 
-      {/* Mobile / Tablet: Vertical Wavy Interactive Scroll-Filling Timeline */}
-      <div className="lg:hidden relative pl-12">
-        {/* Left Wavy SVG Spine */}
-        <div className="absolute left-0 top-1 bottom-2 w-10 pointer-events-none" aria-hidden="true">
+      {/* Mobile / Tablet: Vertical Wavy Interactive Scroll-Filling Timeline (1:1 CSS pixels, zero aspect distortion) */}
+      <div className="lg:hidden relative pl-14">
+        {/* Left Smooth Sinusoidal S-Wave SVG Spine + Nodes anchored directly onto curve */}
+        <div
+          className="absolute left-0 top-0 pointer-events-none select-none"
+          style={{ width: `${MOBILE_SVG_W}px`, height: `${mobileTotalH}px` }}
+        >
           <svg
-            viewBox={`0 0 48 ${mobileTotalH}`}
-            preserveAspectRatio="none"
-            className="w-full h-full overflow-visible"
+            width={MOBILE_SVG_W}
+            height={mobileTotalH}
+            viewBox={`0 0 ${MOBILE_SVG_W} ${mobileTotalH}`}
+            className="block w-full h-full overflow-visible"
+            aria-hidden="true"
           >
+            <defs>
+              <linearGradient id="mobileTimelineTrackFade" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0" />
+                <stop offset="5%" stopColor="#FFFFFF" stopOpacity="0.18" />
+                <stop offset="94%" stopColor="#FFFFFF" stopOpacity="0.18" />
+                <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
+              </linearGradient>
+              <linearGradient id="mobileTimelineFillFade" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.06" />
+                <stop offset="5%" stopColor="#FFFFFF" stopOpacity="0.96" />
+                <stop offset="94%" stopColor="#FFFFFF" stopOpacity="0.96" />
+                <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0.14" />
+              </linearGradient>
+            </defs>
+
             <path
               d={mobilePathD}
               fill="none"
-              stroke="rgba(255, 255, 255, 0.18)"
+              stroke="url(#mobileTimelineTrackFade)"
               strokeWidth="2.25"
+              strokeLinecap="round"
+            />
+            <path
+              ref={mobileHaloPathRef}
+              d={mobilePathD}
+              fill="none"
+              stroke="rgba(255, 255, 255, 0.16)"
+              strokeWidth="8"
+              strokeLinecap="round"
+              style={initialHiddenStrokeStyle}
             />
             <path
               ref={mobileFillPathRef}
               d={mobilePathD}
-              pathLength={1}
               fill="none"
-              stroke="#FFFFFF"
-              strokeWidth="3.25"
+              stroke="url(#mobileTimelineFillFade)"
+              strokeWidth="3.2"
               strokeLinecap="round"
-              style={{
-                strokeDasharray: '1 10',
-                strokeDashoffset: 1,
-                opacity: 0,
-                visibility: 'hidden',
-              }}
+              style={initialHiddenStrokeStyle}
             />
           </svg>
-        </div>
 
-        <div ref={mobileCardsRef} className="space-y-10">
+          {/* Nodes positioned directly on the wave crests & troughs aligned horizontally with each pill badge */}
           {experiences.map((exp, idx) => {
+            const pt = mobilePoints[idx];
+            if (!pt) return null;
             const isReached = reducedMotion || idx < revealedCount;
             const isSpotlight = isReached && activeIdx === idx;
             return (
-              <article
-                key={`${idx}-${exp.period}-${exp.role}`}
+              <button
+                key={`${idx}-${exp.period}-dot`}
+                type="button"
                 onClick={() => handleSelectNode(idx)}
-                className="relative"
+                aria-label={`${exp.period}: ${exp.role}`}
+                style={{ left: `${pt.x}px`, top: `${pt.y}px` }}
+                className="pointer-events-auto absolute -translate-x-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center rounded-full cursor-pointer"
               >
-                {/* Node aligned on vertical spine */}
                 <span
-                  aria-hidden="true"
-                  className={`absolute -left-9 top-1.5 -translate-x-1/2 flex items-center justify-center rounded-full border-2 transition-all duration-700 ${isSpotlight
-                      ? 'w-5 h-5 bg-white border-white shadow-[0_0_16px_rgba(255,255,255,0.4)]'
+                  className={`flex items-center justify-center rounded-full border-2 transition-all duration-700 ${isSpotlight
+                      ? 'w-5 h-5 bg-white border-white shadow-[0_0_16px_rgba(255,255,255,0.45)]'
                       : isReached
                         ? 'w-4 h-4 bg-[#0A0A0A] border-white/85'
                         : 'w-3.5 h-3.5 bg-[#0A0A0A] border-white/25'
@@ -556,13 +736,30 @@ export function ExperienceTimeline({ experiences }: ExperienceTimelineProps) {
                       }`}
                   />
                 </span>
+              </button>
+            );
+          })}
+        </div>
 
+        <div ref={mobileCardsRef} className="space-y-10">
+          {experiences.map((exp, idx) => {
+            const isReached = reducedMotion || idx < revealedCount;
+            const isSpotlight = isReached && activeIdx === idx;
+            return (
+              <article
+                key={`${idx}-${exp.period}-${exp.role}`}
+                onClick={() => handleSelectNode(idx)}
+                className="relative cursor-pointer"
+              >
                 <div
                   className={`transition-[opacity,transform] duration-700 ${isReached ? 'opacity-100 translate-y-0' : 'opacity-15 translate-y-4'
                     }`}
                   style={{ transitionTimingFunction: 'var(--ease)' }}
                 >
                   <span
+                    ref={(el) => {
+                      mobileBadgeRefs.current[idx] = el;
+                    }}
                     className={`inline-flex items-center px-2.5 py-1 rounded-[5px] border text-[11px] font-bold tracking-[0.06em] uppercase transition-colors duration-300 ${isSpotlight
                         ? 'border-white bg-white text-[#0A0A0A]'
                         : 'border-white/25 text-white/85'

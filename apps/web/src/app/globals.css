@@ -22,8 +22,8 @@
 
 @media (max-width: 767px) {
   :root {
-    --H: min(50vw, 34svh);
-    --cy: 43%;
+    --H: min(35vw, 26svh);
+    --cy: 41%;
   }
 }
 

@@ -41,14 +41,14 @@ export function ProjectDetailSection({
     <section
       id="project-detail"
       aria-label={`Project Details: ${project.title}`}
-      className="relative w-full min-h-[100svh] scroll-mt-[52px] bg-[var(--paper)] px-4 md:px-9 pt-10 md:pt-12 pb-16 md:pb-20"
+      className="relative w-full min-h-[100svh] -scroll-mt-4 md:-scroll-mt-14 bg-[var(--paper)] px-4 md:px-9 pt-28 md:pt-36 lg:pt-44 pb-24 md:pb-32"
     >
       <div className="relative max-w-[1520px] mx-auto">
         {/* Top Row: Project Narrative (Left) & Fixed Turntable (Right) — locked height keeps button & slide 100% static */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start lg:min-h-[548px]">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start lg:min-h-[560px]">
           {/* Right Column comes FIRST on phones (order-1 lg:order-2) */}
           <div className="order-1 lg:order-2 lg:col-span-6 flex items-start justify-center lg:justify-end">
-            <div className="w-full max-w-[580px]">
+            <div className="w-full max-w-[330px] sm:max-w-[440px] lg:max-w-[580px]">
               <VinylTurntable
                 project={project}
                 incomingFlight={incomingFlight}
@@ -166,7 +166,7 @@ export function ProjectDetailSection({
 
         {/* Floating Centered Circular Project Switcher (pinned at fixed Y coordinate so text length never shifts it) */}
         <div
-          className="relative z-20 mt-6 mb-4 lg:mt-0 lg:mb-0 lg:absolute lg:left-1/2 lg:-translate-x-1/2 lg:top-[496px] flex items-center justify-center gap-2"
+          className="relative z-20 mt-10 mb-8 lg:mt-0 lg:mb-0 lg:absolute lg:left-1/2 lg:-translate-x-1/2 lg:top-[508px] flex items-center justify-center gap-2"
           aria-label="Switch vinyl project"
         >
           <button

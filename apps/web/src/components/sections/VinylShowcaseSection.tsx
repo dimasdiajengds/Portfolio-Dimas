@@ -153,6 +153,9 @@ export function VinylShowcaseSection({
   });
   const wheelSnapTimerRef = useRef<number | null>(null);
   const wakeRef = useRef<() => void>(() => { });
+  const lastHandledJumpNonceRef = useRef<number>(externalJumpNonce);
+  const latestActiveIndexRef = useRef<number>(activeIndex);
+  latestActiveIndexRef.current = activeIndex;
 
   const onActiveChangeRef = useRef(onActiveIndexChange);
   onActiveChangeRef.current = onActiveIndexChange;
@@ -219,12 +222,19 @@ export function VinylShowcaseSection({
     );
   }, []);
 
-  // Sync external navigation (e.g., Prev/Next buttons clicked inside Section 03)
+  // Sync external navigation ONLY when externalJumpNonce increments (never feed back internal Section 02 glides)
   useEffect(() => {
-    if (externalJumpNonce === 0) return;
+    if (
+      externalJumpNonce === 0 ||
+      externalJumpNonce === lastHandledJumpNonceRef.current
+    ) {
+      return;
+    }
+    lastHandledJumpNonceRef.current = externalJumpNonce;
+
     const currentMod =
       ((Math.round(TRef.current) % PROJECT_COUNT) + PROJECT_COUNT) % PROJECT_COUNT;
-    let delta = activeIndex - currentMod;
+    let delta = latestActiveIndexRef.current - currentMod;
     if (delta > PROJECT_COUNT / 2) delta -= PROJECT_COUNT;
     if (delta < -PROJECT_COUNT / 2) delta += PROJECT_COUNT;
     if (delta !== 0) {
@@ -232,7 +242,7 @@ export function VinylShowcaseSection({
       TRef.current = Math.round(TRef.current) + delta;
       wakeRef.current();
     }
-  }, [activeIndex, externalJumpNonce]);
+  }, [externalJumpNonce]);
 
   const applyMetricsToDOM = useCallback(() => {
     const probe = probeRef.current;
@@ -290,7 +300,23 @@ export function VinylShowcaseSection({
   useEffect(() => {
     applyMetricsToDOM();
     window.addEventListener('resize', applyMetricsToDOM, { passive: true });
-    return () => window.removeEventListener('resize', applyMetricsToDOM);
+    const mq = window.matchMedia('(max-width: 767px)');
+    mq.addEventListener('change', applyMetricsToDOM);
+
+    let ro: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== 'undefined') {
+      ro = new ResizeObserver(() => {
+        applyMetricsToDOM();
+      });
+      if (probeRef.current) ro.observe(probeRef.current);
+      if (sectionRef.current) ro.observe(sectionRef.current);
+    }
+
+    return () => {
+      window.removeEventListener('resize', applyMetricsToDOM);
+      mq.removeEventListener('change', applyMetricsToDOM);
+      ro?.disconnect();
+    };
   }, [applyMetricsToDOM]);
 
   const stepBy = useCallback((delta: number) => {
@@ -333,8 +359,8 @@ export function VinylShowcaseSection({
     if (!shelf) return;
 
     const onWheel = (e: WheelEvent) => {
-      // Strictly preserve vertical scroll pass-through into Section 03 / Hero
-      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) || Math.abs(e.deltaX) < 2) {
+      // Strictly preserve vertical scroll pass-through into Section 03 / Hero and ignore tiny trackpad wobble
+      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) * 1.25 || Math.abs(e.deltaX) < 3) {
         return;
       }
       e.preventDefault();
@@ -369,9 +395,7 @@ export function VinylShowcaseSection({
       return;
     }
 
-    if (!metricsRef.current) {
-      applyMetricsToDOM();
-    }
+    applyMetricsToDOM();
 
     let rafId = 0;
     let lastTime = performance.now();
@@ -406,14 +430,17 @@ export function VinylShowcaseSection({
         velRef.current = newV;
       }
 
-      // Keep s & T near middle loop (COPIES=5 -> center copy is index 2, slot 14..20)
-      const centerBase = PROJECT_COUNT * 2;
-      if (sRef.current > centerBase + PROJECT_COUNT * 2) {
-        sRef.current -= PROJECT_COUNT * 2;
-        TRef.current -= PROJECT_COUNT * 2;
-      } else if (sRef.current < centerBase - PROJECT_COUNT * 2) {
-        sRef.current += PROJECT_COUNT * 2;
-        TRef.current += PROJECT_COUNT * 2;
+      // Keep s, T, and active drag baseline near middle loop (COPIES=5 -> center copy is index 2, slot 14..20)
+      const loopSpan = PROJECT_COUNT * 2;
+      const centerBase = loopSpan;
+      if (sRef.current > centerBase + loopSpan) {
+        sRef.current -= loopSpan;
+        TRef.current -= loopSpan;
+        if (dragRef.current.active) dragRef.current.startT -= loopSpan;
+      } else if (sRef.current < centerBase - loopSpan) {
+        sRef.current += loopSpan;
+        TRef.current += loopSpan;
+        if (dragRef.current.active) dragRef.current.startT += loopSpan;
       }
 
       const s = sRef.current;
@@ -615,6 +642,43 @@ export function VinylShowcaseSection({
     wakeRef.current();
   }, []);
 
+  const finishShelfDrag = useCallback((pointerId?: number) => {
+    const drag = dragRef.current;
+    if (!drag.active) return;
+    if (pointerId !== undefined && drag.pointerId !== pointerId) return;
+
+    drag.active = false;
+    const activePointerId = drag.pointerId;
+    drag.pointerId = -1;
+
+    if (drag.moved) {
+      TRef.current = Math.round(TRef.current);
+      drag.suppressClickUntil = performance.now() + 180;
+    }
+    if (activePointerId >= 0) {
+      try {
+        shelfRef.current?.releasePointerCapture(activePointerId);
+      } catch {
+        // Ignore if pointer capture wasn't acquired
+      }
+    }
+    wakeRef.current();
+  }, []);
+
+  // Ensure shelf drag always ends cleanly even if pointer releases outside window before pointer capture
+  useEffect(() => {
+    const onGlobalPointerEnd = (e: PointerEvent) => finishShelfDrag(e.pointerId);
+    const onWindowBlur = () => finishShelfDrag();
+    window.addEventListener('pointerup', onGlobalPointerEnd);
+    window.addEventListener('pointercancel', onGlobalPointerEnd);
+    window.addEventListener('blur', onWindowBlur);
+    return () => {
+      window.removeEventListener('pointerup', onGlobalPointerEnd);
+      window.removeEventListener('pointercancel', onGlobalPointerEnd);
+      window.removeEventListener('blur', onWindowBlur);
+    };
+  }, [finishShelfDrag]);
+
   // Pointer Drag Handlers on the Shelf
   const handleShelfPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.button !== 0) return;
@@ -634,6 +698,10 @@ export function VinylShowcaseSection({
 
     const drag = dragRef.current;
     if (!drag.active || drag.pointerId !== e.pointerId) return;
+    if (e.pointerType === 'mouse' && (e.buttons & 1) === 0) {
+      finishShelfDrag(e.pointerId);
+      return;
+    }
     const dx = e.clientX - drag.startX;
     if (!drag.moved && Math.abs(dx) > 5) {
       drag.moved = true;
@@ -651,19 +719,7 @@ export function VinylShowcaseSection({
   };
 
   const handleShelfPointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
-    const drag = dragRef.current;
-    if (!drag.active || drag.pointerId !== e.pointerId) return;
-    drag.active = false;
-    if (drag.moved) {
-      TRef.current = Math.round(TRef.current);
-      drag.suppressClickUntil = performance.now() + 180;
-      try {
-        shelfRef.current?.releasePointerCapture(e.pointerId);
-      } catch {
-        // Ignore if pointer capture wasn't acquired
-      }
-    }
-    wakeRef.current();
+    finishShelfDrag(e.pointerId);
   };
 
   const handleItemClick = (v: number, projectIndex: number) => {

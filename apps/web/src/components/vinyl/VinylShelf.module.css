@@ -377,7 +377,12 @@
   }
 
   .titleText {
-    font-size: 27px;
+    font-size: 24px;
+  }
+
+  .subText {
+    white-space: normal;
+    line-height: 1.35;
   }
 
   .arrowBtn {
