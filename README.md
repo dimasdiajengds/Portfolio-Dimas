@@ -9,7 +9,7 @@ Personal software engineering portfolio built with a minimalist editorial aesthe
 - **Project Detail, Turntable & Mockup Carousel (`#project-detail`)** - Clicking a vinyl launches an LP eject-and-land flight overlay (`VinylFlightOverlay`) onto an interactive walnut-and-aluminum `VinylTurntable` with Web Audio scratch effects, cross-section per-project MP3 playback (initial `15%` volume), and a 2-slide bi-directional infinite loop `ProjectMockupCarousel`.
 - **About, Wavy Experience Timeline & Capabilities (`#about`)** - Three-column editorial bio and `3:4` portrait (`dimas.webp`) framed with behind-layer brand accents (`Light-r2-hd.png` and cobalt-to-ink SVG dot matrix), flowing into a scroll-driven sinusoidal `ExperienceTimeline` (desktop wave + 1:1 CSS pixel mobile S-curve) and `Capabilities & Stack`.
 - **Contact & Minimalist Footer (`#contact`)** - Dark `#0A0A0A` footer featuring a `Dark-r2-hd.png` watermark, scroll-triggered Antigravity-inspired drift and zero-gravity float on the `"together."` headline (`globals.css`), one-click email clipboard copy with toast confirmation, Linktree, and social links.
-- **Design System** - Pure white paper (`#FFFFFF`), soft neutral sheet (`#F6F6F6`), deep ink (`#0A0A0A`), muted gray (`#666666`), minimal cobalt (`#1F3FB0`), self-hosted `Inter Tight` typography, and `PaperGrainOverlay`.
+- **Design System** - Pure white paper (`#FFFFFF`), soft neutral sheet (`#F6F6F6`), deep ink (`#0A0A0A`), muted gray (`#666666`), minimal cobalt (`#1F3FB0`), `Inter Tight` typography loaded via `next/font/google`, and `PaperGrainOverlay`.
 
 ## Featured Projects
 

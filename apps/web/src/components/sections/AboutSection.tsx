@@ -60,6 +60,8 @@ export function AboutSection() {
                 <img
                   src="/assets/logo/Light-r2-hd.png"
                   alt=""
+                  width={1080}
+                  height={1080}
                   loading="lazy"
                   decoding="async"
                   className="w-full h-full object-contain"
@@ -100,6 +102,8 @@ export function AboutSection() {
                   <img
                     src={about.portraitSrc}
                     alt={PROFILE.fullName}
+                    width={900}
+                    height={1200}
                     loading="lazy"
                     decoding="async"
                     className="w-full h-full object-cover object-top select-none"

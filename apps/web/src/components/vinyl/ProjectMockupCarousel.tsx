@@ -310,7 +310,7 @@ export function ProjectMockupCarousel({ project }: ProjectMockupCarouselProps) {
 
   return (
     <div
-      className="mt-14 md:mt-20 lg:mt-24 mx-auto w-full max-w-[1380px]"
+      className="mt-0 mx-auto w-full max-w-[1380px]"
       aria-label={`${project.title} mockup showcase`}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}

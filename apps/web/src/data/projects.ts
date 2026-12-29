@@ -55,7 +55,7 @@ export const PROJECTS: readonly ProjectItem[] = [
     year: 2024,
     timelineYear: 2024.2,
     theme: 'Mobile Android APP',
-    role: 'Backend Engineer & Cloud Architec',
+    role: 'Backend Engineer & Cloud Architect',
     edgeColor: '#1D140B',
     frontImage: '/assets/vinyl/sebatik.webp',
     backCell: [0, 0],
@@ -92,7 +92,7 @@ export const PROJECTS: readonly ProjectItem[] = [
     subtitle: 'GENESYS CLOUD CX INTEGRATION',
     year: 2024,
     timelineYear: 2024.7,
-    theme: 'Cloud & Cloud Architec',
+    theme: 'Cloud & Cloud Architect',
     role: 'Cloud Engineer for CX Solution',
     edgeColor: '#0A1622',
     frontImage: '/assets/vinyl/skynet.webp',
@@ -152,7 +152,7 @@ export const PROJECTS: readonly ProjectItem[] = [
       },
     ],
     synopsis:
-      'Psychobot is a web-based system designed to identify signs of social media addiction by analyzing users behavioral patterns across the social media apps they actively use, helping raise mental health awareness.',
+      "Psychobot is a web-based system designed to identify signs of social media addiction by analyzing users' behavioral patterns across the social media apps they actively use, helping raise mental health awareness.",
     whatIDo:
       'I integrated the Gemini LLM into the Psychobot website by implementing a clean, configurable API key placeholder for flexible and secure setup. On the frontend, I also wrote custom design scripts to style the website border lines, giving the interface a polished, structured look.',
     techStack: ['Python', 'NLP / LLM API', 'light GBM', 'Next.js', 'TypeScript', 'Tailwind CSS', 'PostgreSQL', 'Gemini LLM', 'Streamlit',],
@@ -166,7 +166,7 @@ export const PROJECTS: readonly ProjectItem[] = [
     subtitle: 'DESKTOP APP MANAGEMENT SYSTEM for KOST',
     year: 2025,
     timelineYear: 2025.6,
-    theme: 'Desktop APP for Money Menegement and Risk Solution Rekomendation',
+    theme: 'Desktop APP for Money Management and Risk Solution Recommendation',
     role: 'FullStack Developer',
     edgeColor: '#262E2F',
     frontImage: '/assets/vinyl/natasha.webp',
@@ -190,7 +190,7 @@ export const PROJECTS: readonly ProjectItem[] = [
       },
     ],
     synopsis:
-      'NATASHA is a desktop app for womens boarding houses that manages finances, generates reports, recommends maintenance decisions from cash flow, tracks tenant records, and simplifies monthly transfer notifications.',
+      "NATASHA is a desktop app for women's boarding houses that manages finances, generates reports, recommends maintenance decisions from cash flow, tracks tenant records, and simplifies monthly transfer notifications.",
     whatIDo:
       'I built the entire application independently from end to end, owning every stage of the product lifecycle. This included system design, UI creation, development, operational management logic, and final deployment to deliver a complete, ready-to-use desktop solution.',
     techStack: ['Java', 'MySQL', 'Desktop UI', 'OOP Architecture', 'Jasper',],
@@ -279,7 +279,7 @@ export const PROJECTS: readonly ProjectItem[] = [
     year: 2026,
     timelineYear: 2026.8,
     theme: 'Website to Managing data Internal IT Risk for XLSMART',
-    role: 'System Architec, Full-Stack Developer, DevOps',
+    role: 'System Architect, Full-Stack Developer, DevOps',
     edgeColor: '#0B2545',
     frontImage: '/assets/vinyl/grace.webp',
     backCell: [2, 1],

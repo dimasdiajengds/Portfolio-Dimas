@@ -6,6 +6,7 @@ import { SolidSocialIcon } from '@/components/ui/SocialIcon';
 
 export function GlobalNavbar() {
   const [isLight, setIsLight] = useState(false);
+  const [inHero, setInHero] = useState(true);
   const [visible, setVisible] = useState(true);
   const [activeId, setActiveId] = useState<string>('projects');
   const [menuOpen, setMenuOpen] = useState(false);
@@ -30,10 +31,13 @@ export function GlobalNavbar() {
         lastScrollYRef.current = currentY;
       }
 
+      const heroEl = document.getElementById('hero');
       const projectsEl = document.getElementById('projects');
       const timelineEl = document.getElementById('experience-timeline');
       const aboutEl = document.getElementById('about');
       const contactEl = document.getElementById('contact');
+
+      setInHero(heroEl ? heroEl.getBoundingClientRect().bottom > 96 : currentY <= vh * 0.78);
 
       if (projectsEl) {
         const inLightZone =
@@ -48,7 +52,7 @@ export function GlobalNavbar() {
         currentY + vh >= document.documentElement.scrollHeight - 40;
       if (
         contactEl &&
-        (contactEl.getBoundingClientRect().top <= vh * 0.48 || atPageBottom)
+        (contactEl.getBoundingClientRect().top <= vh * 0.65 || atPageBottom)
       ) {
         setActiveId('contact');
       } else if (aboutEl && aboutEl.getBoundingClientRect().top <= vh * 0.45) {
@@ -66,7 +70,24 @@ export function GlobalNavbar() {
     };
   }, []);
 
+  useEffect(() => {
+    if (!menuOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setMenuOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [menuOpen]);
+
   const showHeader = visible || menuOpen;
+  const useDarkInk = isLight || menuOpen;
 
   return (
     <>
@@ -74,9 +95,13 @@ export function GlobalNavbar() {
         className={`fixed top-0 left-0 right-0 z-50 transition-[transform,background-color,border-color] duration-[500ms] will-change-transform motion-reduce:transition-none ${
           showHeader ? '' : 'pointer-events-none'
         } ${
-          isLight
-            ? 'bg-white/95 border-b border-[var(--hairline)]'
-            : 'bg-transparent border-b border-transparent'
+          menuOpen
+            ? 'bg-transparent border-b border-transparent'
+            : isLight
+              ? 'bg-white/95 border-b border-[var(--hairline)]'
+              : inHero
+                ? 'bg-transparent border-b border-transparent'
+                : 'bg-[#0A0A0A]/90 backdrop-blur-sm border-b border-white/10'
         }`}
         style={{
           transform: showHeader ? 'translate3d(0, 0, 0)' : 'translate3d(0, -100%, 0)',
@@ -88,13 +113,15 @@ export function GlobalNavbar() {
           <a
             href="#hero"
             className={`md:justify-self-start flex items-center gap-3.5 group focus:outline-none transition-colors duration-300 ${
-              isLight ? 'text-[var(--ink)]' : 'text-white'
+              useDarkInk ? 'text-[var(--ink)]' : 'text-white'
             }`}
             onClick={() => setMenuOpen(false)}
           >
             <img
-              src={isLight ? '/assets/logo/Light-r2.png' : '/assets/logo/Dark-r2.png'}
+              src={useDarkInk ? '/assets/logo/Light-r2.png' : '/assets/logo/Dark-r2.png'}
               alt={PROFILE.brandMark}
+              width={120}
+              height={120}
               className="h-[30px] w-auto object-contain"
             />
             <span className="text-[15px] md:text-[16px] font-bold tracking-[-0.01em]">
@@ -161,7 +188,7 @@ export function GlobalNavbar() {
               aria-expanded={menuOpen}
               onClick={() => setMenuOpen((prev) => !prev)}
               className={`md:hidden w-11 h-11 flex flex-col items-center justify-center gap-[7px] transition-colors duration-300 ${
-                isLight || menuOpen ? 'text-[var(--ink)]' : 'text-white'
+                useDarkInk ? 'text-[var(--ink)]' : 'text-white'
               }`}
             >
               <span
@@ -181,6 +208,8 @@ export function GlobalNavbar() {
 
       {/* Minimal Mobile Drawer */}
       <div
+        aria-hidden={!menuOpen}
+        inert={!menuOpen}
         className={`fixed inset-0 z-40 bg-[var(--paper)] md:hidden transition-transform duration-500 ${
           menuOpen ? 'translate-y-0' : '-translate-y-full pointer-events-none'
         }`}

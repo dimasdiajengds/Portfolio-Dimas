@@ -23,7 +23,7 @@ export function HeroSection() {
 
   const inView = useInViewport(sectionRef, '100px 0px');
 
-  const { displayedText, hasCompletedFirst } = useTypewriter({
+  const { displayedText } = useTypewriter({
     phrases: PROFILE.hero.typingPhrases,
     active: inView,
     typeSpeedMs: 46,
@@ -96,13 +96,7 @@ export function HeroSection() {
       {/* Center: Full-Black Minimalist Live-Typing Hero Stage (positioned at optical eye level) */}
       <div className="relative z-10 mx-auto w-full max-w-[1100px] flex flex-col items-center text-center">
         <h1 className="w-full text-white">
-          <span
-            className={`block text-[clamp(28px,3.8vw,52px)] font-medium leading-[1.08] tracking-[-0.025em] text-white transition-all duration-[900ms] will-change-transform ${hasCompletedFirst
-              ? 'opacity-100 scale-100 translate-y-0'
-              : 'opacity-0 scale-[0.94] translate-y-3 pointer-events-none'
-              }`}
-            style={{ transitionTimingFunction: 'var(--ease)' }}
-          >
+          <span className="block text-[clamp(28px,3.8vw,52px)] font-medium leading-[1.08] tracking-[-0.025em] text-white">
             <span
               ref={engineeringRef}
               onMouseEnter={() => setActiveTarget('engineering')}
@@ -128,13 +122,7 @@ export function HeroSection() {
           </span>
         </h1>
 
-        <div
-          className={`mt-16 md:mt-[88px] w-full flex flex-wrap items-center justify-center gap-3.5 transition-all duration-[1000ms] delay-150 will-change-transform ${hasCompletedFirst
-            ? 'opacity-100 scale-100 translate-y-0'
-            : 'opacity-0 scale-[0.94] translate-y-4 pointer-events-none'
-            }`}
-          style={{ transitionTimingFunction: 'var(--ease)' }}
-        >
+        <div className="mt-16 md:mt-[88px] w-full flex flex-wrap items-center justify-center gap-3.5">
           <a
             ref={primaryCtaRef}
             href={PROFILE.hero.primaryCta.href}

@@ -123,6 +123,8 @@ export function VinylShowcaseSection({
 
   // Core animation mutable state (zero React re-renders per frame!)
   const startSlot = INITIAL_PROJECT_INDEX + PROJECT_COUNT * 2;
+  const [focusSlot, setFocusSlot] = useState<number>(startSlot);
+  const focusSlotRef = useRef<number>(startSlot);
   const sRef = useRef<number>(startSlot);
   const velRef = useRef<number>(0);
   const TRef = useRef<number>(startSlot);
@@ -470,6 +472,20 @@ export function VinylShowcaseSection({
           reducedMotion,
         );
         onActiveChangeRef.current(newActive);
+
+        let closestSlot = startSlot;
+        let closestDist = Infinity;
+        for (let v = 0; v < TOTAL_SLOTS; v++) {
+          const dist = Math.abs(relIndex(v, s));
+          if (dist < closestDist) {
+            closestDist = dist;
+            closestSlot = v;
+          }
+        }
+        if (closestSlot !== focusSlotRef.current) {
+          focusSlotRef.current = closestSlot;
+          setFocusSlot(closestSlot);
+        }
       }
 
       // 4. Cover 3D tilt & cursor evaluation using cached layout (zero DOM reads in rAF!)
@@ -850,8 +866,15 @@ export function VinylShowcaseSection({
                     backgroundImage: `url("${project.frontImage}")`,
                   }}
                   role="button"
-                  tabIndex={v === startSlot ? 0 : -1}
+                  tabIndex={v === focusSlot ? 0 : -1}
                   aria-label={`Select or open ${project.title}`}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      handleItemClick(v, projectIndex);
+                    }
+                  }}
                 />
 
                 {/* Back Face (Cropped from single 7-in-1 vinyl-backs-sheet.webp 4x2 grid) */}

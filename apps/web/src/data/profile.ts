@@ -50,7 +50,7 @@ export const PROFILE = {
         role: 'Cloud Computing Cohort',
         org: 'Bangkit Academy 2024 By Google, GoTo, Tokopedia, Traveloka - Cloud Computing',
         summary:
-          'Deployed scalable JavaScript and Python backends using Compute Engine, Cloud Run, App Engine, Cloud SQL, Cloud Storage, Docker, and IAM to deliver reliable capstone APIs,and also Completed Bangkit Academy on time.',
+          'Deployed scalable JavaScript and Python backends using Compute Engine, Cloud Run, App Engine, Cloud SQL, Cloud Storage, Docker, and IAM to deliver reliable capstone APIs, and completed Bangkit Academy on time.',
       },
       {
         period: '2024 Sep - 2024 Dec',
@@ -61,7 +61,7 @@ export const PROFILE = {
       },
       {
         period: '2021 Aug - 2025 Aug',
-        role: 'Informatic Engineering Graduated',
+        role: 'Informatics Engineering Graduate',
         org: 'Universitas Indraprasta PGRI',
         summary:
           'Graduated in Informatics Engineering, mastering structured system development, project leadership, Git, Linux servers, databases, and monitoring tools to deliver reliable IT solutions.',
@@ -69,7 +69,7 @@ export const PROFILE = {
       {
         period: '2026 Aug - Present',
         role: 'Full-Stack Dev & DevOps',
-        org: 'Digital Channel - PT. XLSMART Telecom Sejahter tbk. Batch 1 Maganghub',
+        org: 'Digital Channel - PT. XLSMART Telecom Sejahtera Tbk. Batch 1 Maganghub',
         summary:
           'Developed GRACE end-to-end by migrating its UI and tech stack, designing a modern, interactive interface, building the supporting backend system, implementing custom features requested by the team, and managing internal server deployment and monitoring.',
       },

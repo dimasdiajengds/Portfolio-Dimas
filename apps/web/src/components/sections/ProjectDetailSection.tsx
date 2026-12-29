@@ -164,9 +164,9 @@ export function ProjectDetailSection({
           </div>
         </div>
 
-        {/* Floating Centered Circular Project Switcher (pinned at fixed Y coordinate so text length never shifts it) */}
+        {/* Centered Circular Project Switcher (in-flow below top grid so tall text never overlaps it) */}
         <div
-          className="relative z-20 mt-10 mb-8 lg:mt-0 lg:mb-0 lg:absolute lg:left-1/2 lg:-translate-x-1/2 lg:top-[508px] flex items-center justify-center gap-2"
+          className="relative z-20 mt-10 mb-8 lg:mt-8 lg:mb-10 flex items-center justify-center gap-2"
           aria-label="Switch vinyl project"
         >
           <button
