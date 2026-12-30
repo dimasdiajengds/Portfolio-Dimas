@@ -111,6 +111,8 @@ export const PROJECTS: readonly ProjectItem[] = [
         id: 'skynet-2',
         label: 'TELEMETRY & AGENT WORKSPACE',
         caption: '16:9 mockup slot 02 — Real-time queue metrics & cloud integration diagram.',
+        imageSrc: '/assets/mockups/skynet-02.webp',
+        objectPosition: '50% 50%',
       },
     ],
     synopsis:
@@ -223,6 +225,8 @@ export const PROJECTS: readonly ProjectItem[] = [
         id: 'esc-2',
         label: 'DAILY SETTLEMENT & REPORTS',
         caption: '16:9 mockup slot 02 — Automated financial ledger & operational summary.',
+        imageSrc: '/assets/mockups/esc-02.webp',
+        objectPosition: '50% 48%',
       },
     ],
     synopsis:

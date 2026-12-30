@@ -8,6 +8,8 @@ export const PROFILE = {
     typingPhrases: [
       'clean digital systems with purpose.',
       'fast interfaces that feel physical.',
+      'practical AI for everyday workflows.',
+      'web, mobile & desktop solutions.',
       'reliable web & cloud architectures.',
     ],
     primaryCta: {
