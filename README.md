@@ -73,7 +73,7 @@ pnpm install
 pnpm dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) in your browser to view the site.
+Open [http://localhost:8505](http://localhost:8505) in your browser to view the site.
 
 ### Available Scripts
 

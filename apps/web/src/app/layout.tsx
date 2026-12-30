@@ -14,7 +14,7 @@ const rawSiteUrl =
     ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
     : process.env.VERCEL_URL
       ? `https://${process.env.VERCEL_URL}`
-      : 'http://localhost:3000');
+      : 'http://localhost:8505');
 
 const siteUrl = rawSiteUrl.replace(/\/+$/, '');
 const siteTitle = 'Dimas Di Ajeng Duwi Saputra | Portfolio';
