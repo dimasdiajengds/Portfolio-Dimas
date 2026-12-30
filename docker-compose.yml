@@ -1,0 +1,20 @@
+services:
+  portfolio:
+    container_name: dimas-portfolio
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-https://dimas-saputra.my.id}
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      HOSTNAME: 0.0.0.0
+      PORT: 3000
+    networks:
+      - loghub-network
+
+networks:
+  loghub-network:
+    external: true
+    name: logbook-maganghub_loghub-network
