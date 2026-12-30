@@ -366,7 +366,7 @@ export function ProjectMockupCarousel({ project }: ProjectMockupCarouselProps) {
                     src={slide.imageSrc}
                     alt={`${project.title} - ${slide.label}`}
                     draggable={false}
-                    loading="eager"
+                    loading="lazy"
                     decoding="async"
                     style={slide.objectPosition ? { objectPosition: slide.objectPosition } : undefined}
                     className={`w-full h-full ${

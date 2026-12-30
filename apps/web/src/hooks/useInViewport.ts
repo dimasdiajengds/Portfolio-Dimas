@@ -5,12 +5,17 @@ import { type RefObject, useEffect, useState } from 'react';
 export function useInViewport(
   ref: RefObject<HTMLElement | null>,
   rootMargin = '200px 0px',
+  initialInView = false,
 ): boolean {
-  const [inView, setInView] = useState(true);
+  const [inView, setInView] = useState(initialInView);
 
   useEffect(() => {
     const el = ref.current;
-    if (!el || typeof IntersectionObserver === 'undefined') return;
+    if (!el) return;
+    if (typeof IntersectionObserver === 'undefined') {
+      setInView(true);
+      return;
+    }
 
     const observer = new IntersectionObserver(
       (entries) => {

@@ -173,10 +173,10 @@ export function ContactFooterSection() {
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/assets/logo/Dark-r2-hd.png"
+                src="/assets/logo/Dark-r2-hd.webp"
                 alt=""
-                width={1080}
-                height={1080}
+                width={980}
+                height={980}
                 loading="lazy"
                 decoding="async"
                 className="w-full h-auto object-contain brightness-105 contrast-110"

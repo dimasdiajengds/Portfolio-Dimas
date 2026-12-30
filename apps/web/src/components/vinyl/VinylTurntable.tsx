@@ -48,6 +48,7 @@ export function VinylTurntable({
   const prevLandNonceRef = useRef<number>(landNonce);
   const prevProjectIdRef = useRef<string>(project.id);
   const prevTrackProjectIdRef = useRef<string>(project.id);
+  const hasActivatedAudioRef = useRef<boolean>(false);
   const audioRef = useRef<TurntableAudioEngine | null>(null);
   const scratchRef = useRef({
     active: false,
@@ -71,14 +72,20 @@ export function VinylTurntable({
     };
   }, []);
 
-  // Sync per-project audio track URL whenever the active project changes; pause first on direct project switch
+  // Defer loading per-project MP3 metadata until turntable nears viewport, flight starts, or user interacts
   useEffect(() => {
-    if (project.id !== prevTrackProjectIdRef.current && !incomingFlight) {
+    const didSwitchProject = project.id !== prevTrackProjectIdRef.current;
+    if (inView || incomingFlight || isPlaying || didSwitchProject) {
+      hasActivatedAudioRef.current = true;
+    }
+    if (!hasActivatedAudioRef.current) return;
+
+    if (didSwitchProject && !incomingFlight) {
       audioRef.current?.setPlaying(false);
     }
     prevTrackProjectIdRef.current = project.id;
     audioRef.current?.setTrack(project.audioSrc);
-  }, [project.id, project.audioSrc, incomingFlight]);
+  }, [project.id, project.audioSrc, incomingFlight, inView, isPlaying]);
 
   // Sync volume slider -> audio engine (controls both music & scratch SFX)
   useEffect(() => {
@@ -180,6 +187,8 @@ export function VinylTurntable({
 
   const handleTogglePlay = () => {
     if (incomingFlight) return;
+    hasActivatedAudioRef.current = true;
+    audioRef.current?.setTrack(project.audioSrc);
     const next = !isPlaying;
     setIsPlaying(next);
     setTonearmEngaged(next);

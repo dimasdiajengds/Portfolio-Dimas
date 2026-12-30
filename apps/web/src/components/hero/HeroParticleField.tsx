@@ -60,6 +60,8 @@ interface Particle {
   lightR: number;
   lightG: number;
   lightB: number;
+  darkRgb: string;
+  lightRgb: string;
 }
 
 const FOCAL_LENGTH = 680;
@@ -122,9 +124,9 @@ function hslToRgb(h: number, s: number, l: number): [number, number, number] {
 }
 
 function getParticleCount(width: number): number {
-  if (width >= 1200) return 960;
-  if (width >= 768) return 640;
-  return 360;
+  if (width >= 1200) return 540;
+  if (width >= 768) return 380;
+  return 220;
 }
 
 function buildParticles(width: number, height: number): Particle[] {
@@ -222,6 +224,8 @@ function buildParticles(width: number, height: number): Particle[] {
       lightR,
       lightG,
       lightB,
+      darkRgb: `rgb(${darkR},${darkG},${darkB})`,
+      lightRgb: `rgb(${lightR},${lightG},${lightB})`,
     });
   }
 
@@ -317,7 +321,7 @@ export function HeroParticleField({
 
       width = nextW;
       height = nextH;
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
 
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
@@ -654,10 +658,14 @@ export function HeroParticleField({
         if (alpha <= 0.015) continue;
 
         // Adapt hue lightness & clarity smoothly across the black -> grey -> white bottom gradient
+        // Reuse cached rgb strings outside the gradient band to avoid per-frame string GC pressure
         const gradMix = smoothstep(gradientStartY + 12, height - 16, sy);
-        const r = Math.round(p.darkR + (p.lightR - p.darkR) * gradMix);
-        const g = Math.round(p.darkG + (p.lightG - p.darkG) * gradMix);
-        const b = Math.round(p.darkB + (p.lightB - p.darkB) * gradMix);
+        const colorStr =
+          gradMix <= 0.01
+            ? p.darkRgb
+            : gradMix >= 0.99
+              ? p.lightRgb
+              : `rgb(${Math.round(p.darkR + (p.lightR - p.darkR) * gradMix)},${Math.round(p.darkG + (p.lightG - p.darkG) * gradMix)},${Math.round(p.darkB + (p.lightB - p.darkB) * gradMix)})`;
         alpha = Math.min(0.88, alpha * (1 + gradMix * 0.24));
 
         // Crisp delicate particle dots (velocity is in px/sec; subtle streak only on swift glides)
@@ -666,8 +674,7 @@ export function HeroParticleField({
         const v2y = p.vy * persp;
         const speedPxSec = Math.hypot(v2x, v2y);
 
-        const colorStr = `rgba(${r},${g},${b},${alpha.toFixed(3)})`;
-
+        ctx.globalAlpha = alpha;
         if (speedPxSec > 180 && !staticOnly) {
           const streakLen = Math.min((speedPxSec - 150) * 0.018, 4.2);
           const inv = streakLen / speedPxSec;
@@ -684,6 +691,7 @@ export function HeroParticleField({
           ctx.fill();
         }
       }
+      ctx.globalAlpha = 1;
     };
 
     const tick = (now: number) => {

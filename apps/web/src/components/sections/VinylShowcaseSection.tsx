@@ -157,6 +157,7 @@ export function VinylShowcaseSection({
   const wakeRef = useRef<() => void>(() => { });
   const lastHandledJumpNonceRef = useRef<number>(externalJumpNonce);
   const latestActiveIndexRef = useRef<number>(activeIndex);
+  const hasPreloadedRef = useRef<boolean>(false);
   latestActiveIndexRef.current = activeIndex;
 
   const onActiveChangeRef = useRef(onActiveIndexChange);
@@ -173,8 +174,11 @@ export function VinylShowcaseSection({
     return () => mq.removeEventListener('change', sync);
   }, []);
 
-  // Preload priority vinyls first (center + neighbors + 7-in-1 back sheet), then remaining
+  // Preload vinyl covers only once the user nears Section 02 (keeps initial Hero load lightweight)
   useEffect(() => {
+    if (!inView || hasPreloadedRef.current) return;
+    hasPreloadedRef.current = true;
+
     const prioritySrcs = [
       PROJECTS[INITIAL_PROJECT_INDEX].frontImage,
       PROJECTS[(INITIAL_PROJECT_INDEX + 1) % PROJECT_COUNT].frontImage,
@@ -208,7 +212,7 @@ export function VinylShowcaseSection({
     }
     const timer = globalThis.setTimeout(loadRest, 400);
     return () => globalThis.clearTimeout(timer);
-  }, []);
+  }, [inView]);
 
   // Initialize caption text once on mount
   useEffect(() => {

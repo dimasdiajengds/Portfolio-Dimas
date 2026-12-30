@@ -58,10 +58,10 @@ export function AboutSection() {
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src="/assets/logo/Light-r2-hd.png"
+                  src="/assets/logo/Light-r2-hd.webp"
                   alt=""
-                  width={1080}
-                  height={1080}
+                  width={720}
+                  height={720}
                   loading="lazy"
                   decoding="async"
                   className="w-full h-full object-contain"
@@ -102,8 +102,8 @@ export function AboutSection() {
                   <img
                     src={about.portraitSrc}
                     alt={PROFILE.fullName}
-                    width={900}
-                    height={1200}
+                    width={640}
+                    height={853}
                     loading="lazy"
                     decoding="async"
                     className="w-full h-full object-cover object-top select-none"

@@ -21,7 +21,7 @@ export function HeroSection() {
   const pointerRef = useRef<HeroPointerState>({ x: 0, y: 0, active: false });
   const [activeTarget, setActiveTarget] = useState<HeroFormationId | null>(null);
 
-  const inView = useInViewport(sectionRef, '100px 0px');
+  const inView = useInViewport(sectionRef, '100px 0px', true);
 
   const { displayedText } = useTypewriter({
     phrases: PROFILE.hero.typingPhrases,
