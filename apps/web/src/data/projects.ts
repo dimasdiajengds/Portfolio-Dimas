@@ -40,8 +40,16 @@ export interface ProjectItem {
   synopsis: string;
   whatIDo: string;
   techStack: string[];
-  demoUrl: string;
-  repoUrl: string;
+  /** Optional primary direct link label (e.g. 'VIEW PROJECT' or 'LIVE DEMO') */
+  demoLabel?: string;
+  /** Optional primary direct link URL (leave empty '' or remove to hide) */
+  demoUrl?: string;
+  /** Optional secondary direct link label (e.g. 'SOURCE / CASE NOTES' or 'GITHUB REPO') */
+  repoLabel?: string;
+  /** Optional secondary direct link URL (leave empty '' or remove to hide) */
+  repoUrl?: string;
+  /** Optional non-clickable label shown when links cannot be shared (e.g. 'Internal Project') */
+  accessNote?: string;
 }
 
 export const VINYL_BACKS_SHEET = '/assets/vinyl/vinyl-backs-sheet.webp';
@@ -82,8 +90,8 @@ export const PROJECTS: readonly ProjectItem[] = [
     whatIDo:
       'I handled the backend by building a prediction API to serve the Machine Learning model directly to the mobile app. I also developed database API endpoints to fetch and display stored batik catalog data, and designed the cloud compute architecture on Google Cloud Platform (GCP).',
     techStack: ['Kotlin', 'Node.js', 'Cloud Storage', 'REST API', 'Firebase', 'Cloud APP Engine', 'Cloud SQL', 'Cloud Run', 'Google Cloud Platforms'],
-    demoUrl: '#contact',
-    repoUrl: '#contact',
+    repoLabel: 'SOURCE / Github Repo',
+    repoUrl: 'https://github.com/Sebatik/Back-end.git',
   },
   {
     id: 'skynet',
@@ -120,8 +128,8 @@ export const PROJECTS: readonly ProjectItem[] = [
     whatIDo:
       'I designed the core system architecture framework to ensure smooth implementation on the Genesys Cloud platform. I also handled the technical integration between Genesys Cloud and our custom system services, enabling seamless data exchange and real-time workflows.',
     techStack: ['Genesys Cloud CX', 'Node.js', 'REST API', 'Webhooks', 'Cloud IVR', 'Cloud Routing', 'Cloud Storage', 'Linux OS', 'Docker'],
-    demoUrl: '#contact',
-    repoUrl: '#contact',
+    accessNote: 'Internal Project for SkyNet Solutif Tiga Selaras',
+
   },
   {
     id: 'psychobot',
@@ -158,8 +166,7 @@ export const PROJECTS: readonly ProjectItem[] = [
     whatIDo:
       'I integrated the Gemini LLM into the Psychobot website by implementing a clean, configurable API key placeholder for flexible and secure setup. On the frontend, I also wrote custom design scripts to style the website border lines, giving the interface a polished, structured look.',
     techStack: ['Python', 'NLP / LLM API', 'light GBM', 'Next.js', 'TypeScript', 'Tailwind CSS', 'PostgreSQL', 'Gemini LLM', 'Streamlit',],
-    demoUrl: '#contact',
-    repoUrl: '#contact',
+    accessNote: 'Internal Project',
   },
   {
     id: 'javaskripsi',
@@ -196,8 +203,7 @@ export const PROJECTS: readonly ProjectItem[] = [
     whatIDo:
       'I built the entire application independently from end to end, owning every stage of the product lifecycle. This included system design, UI creation, development, operational management logic, and final deployment to deliver a complete, ready-to-use desktop solution.',
     techStack: ['Java', 'MySQL', 'Desktop UI', 'OOP Architecture', 'Jasper',],
-    demoUrl: '#contact',
-    repoUrl: '#contact',
+    accessNote: 'Internal Project for Pondok kost Natasha, Depok',
   },
   {
     id: 'esc',
@@ -234,8 +240,7 @@ export const PROJECTS: readonly ProjectItem[] = [
     whatIDo:
       'I designed the complete visual experience from initial mockups and styling to interactive animations. I also built key frontend features like PDF report generation and integrated backend API endpoints to power the desktop app with live data.',
     techStack: ['Java', 'MySQL', 'Desktop UI', 'OOP Architecture', 'Jasper',],
-    demoUrl: '#contact',
-    repoUrl: '#contact',
+    accessNote: 'Internal Project for Echo Space Coffee, Depok',
   },
   {
     id: 'loghub',
@@ -272,8 +277,8 @@ export const PROJECTS: readonly ProjectItem[] = [
     whatIDo:
       'I developed the user interface, architected the web deployment setup, and designed the payment system. I also integrated payment features, email alerts, and deployment workflows, while migrating the backend to Golang for stronger performance.',
     techStack: ['Next.js', 'React', 'TypeScript', 'Tailwind CSS', 'Prisma', 'Go Language', 'Groq LLM', 'PostgreSQL', 'Caddy', 'Docker'],
-    demoUrl: '#contact',
-    repoUrl: '#contact',
+    demoLabel: 'VIEW LogHub',
+    demoUrl: 'https://loghub.web.id/',
   },
   {
     id: 'grace',
@@ -310,8 +315,7 @@ export const PROJECTS: readonly ProjectItem[] = [
     whatIDo:
       'I built interactive UI and dashboards featuring matrix views, Sankey diagrams, and report lists, and integrated backend APIs alongside XLSMART local AI. I also handled internal server deployment, monitored performance, and developed custom features and menus for IT Security.',
     techStack: ['React.js', 'TypeScript', 'Vite', 'FastAPI', 'Python', 'PostgreSQL', 'GitLab', 'Ubuntu', 'Docker', 'Llama LLM'],
-    demoUrl: '#contact',
-    repoUrl: '#contact',
+    accessNote: 'Internal Project for IT Tech Sec XL SMART',
   },
 ];
 

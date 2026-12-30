@@ -25,6 +25,15 @@ export function ProjectDetailSection({
   const revealKey = `${project.id}-${revealNonce}`;
   const totalProjects = PROJECTS.length;
 
+  const demoHref = project.demoUrl?.trim() || '';
+  const repoHref = project.repoUrl?.trim() || '';
+  const hasDemo = Boolean(demoHref);
+  const hasRepo = Boolean(repoHref);
+  const accessNote = project.accessNote?.trim() || '';
+  const hasAccessNote = Boolean(accessNote);
+  const hasAnyLink = hasDemo || hasRepo || hasAccessNote;
+  const isExternalUrl = (url: string) => /^https?:\/\//i.test(url);
+
   const handleStepProject = (delta: number) => {
     if (!onSelectIndex || totalProjects <= 1) return;
     const nextIdx = (activeIndex + delta + totalProjects) % totalProjects;
@@ -102,7 +111,7 @@ export function ProjectDetailSection({
 
             {/* Tech Stack (max 5 per row) + Thick Vertical "|" Divider + Bare Direct Links */}
             <div className="pt-2 flex flex-col sm:flex-row sm:items-stretch gap-4 sm:gap-5">
-              <div className="min-w-0">
+              <div className="min-w-0 flex-1">
                 <h3 className="lbl text-[var(--ink)] mb-2">TECH STACK</h3>
                 <div className="flex flex-col gap-1.5">
                   {techRows.map((row, rowIdx) => (
@@ -127,39 +136,72 @@ export function ProjectDetailSection({
                 </div>
               </div>
 
-              {/* Sturdy Vertical "|" Separator */}
-              <div
-                aria-hidden="true"
-                className="hidden sm:block w-[2.5px] shrink-0 self-stretch bg-[var(--ink)]/80 rounded-full my-0.5"
-              />
+              {hasAnyLink && (
+                <>
+                  {/* Sturdy Vertical "|" Separator */}
+                  <div
+                    aria-hidden="true"
+                    className="hidden sm:block w-[2.5px] shrink-0 self-stretch bg-[var(--ink)]/80 rounded-full my-0.5"
+                  />
 
-              {/* Bare Direct Links beside Tech Stack */}
-              <div className="flex flex-row sm:flex-col justify-center gap-x-6 gap-y-2 shrink-0">
-                <a
-                  href={project.demoUrl}
-                  className="group inline-flex items-center gap-1.5 text-[12px] font-bold tracking-[0.06em] uppercase text-[var(--ink)] hover:text-[var(--cobalt)] transition-colors duration-200 whitespace-nowrap"
-                >
-                  <span>VIEW PROJECT</span>
-                  <span
-                    aria-hidden="true"
-                    className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                  >
-                    ↗
-                  </span>
-                </a>
-                <a
-                  href={project.repoUrl}
-                  className="group inline-flex items-center gap-1.5 text-[12px] font-bold tracking-[0.06em] uppercase text-[var(--muted)] hover:text-[var(--cobalt)] transition-colors duration-200 whitespace-nowrap"
-                >
-                  <span>SOURCE / CASE NOTES</span>
-                  <span
-                    aria-hidden="true"
-                    className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                  >
-                    ↗
-                  </span>
-                </a>
-              </div>
+                  {/* Bare Direct Links beside Tech Stack */}
+                  <div className="flex flex-row sm:flex-col justify-center gap-x-6 gap-y-2 shrink-0 sm:max-w-[250px]">
+                    {hasDemo && (
+                      <a
+                        href={demoHref}
+                        target={isExternalUrl(demoHref) ? '_blank' : undefined}
+                        rel={isExternalUrl(demoHref) ? 'noopener noreferrer' : undefined}
+                        className="group inline-flex items-center gap-1.5 text-[13.5px] font-bold tracking-[0.02em] text-[var(--ink)] hover:text-[var(--cobalt)] transition-colors duration-200 whitespace-nowrap"
+                      >
+                        <span>{project.demoLabel?.trim() || 'VIEW PROJECT'}</span>
+                        <span
+                          aria-hidden="true"
+                          className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                        >
+                          ↗
+                        </span>
+                      </a>
+                    )}
+                    {hasRepo && (
+                      <a
+                        href={repoHref}
+                        target={isExternalUrl(repoHref) ? '_blank' : undefined}
+                        rel={isExternalUrl(repoHref) ? 'noopener noreferrer' : undefined}
+                        className={`group inline-flex items-center gap-1.5 text-[13.5px] font-bold tracking-[0.02em] hover:text-[var(--cobalt)] transition-colors duration-200 whitespace-nowrap ${hasDemo ? 'text-[var(--muted)]' : 'text-[var(--ink)]'
+                          }`}
+                      >
+                        <span>{project.repoLabel?.trim() || 'SOURCE / CASE NOTES'}</span>
+                        <span
+                          aria-hidden="true"
+                          className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                        >
+                          ↗
+                        </span>
+                      </a>
+                    )}
+                    {hasAccessNote && (
+                      <span className="inline-flex items-start gap-1.5 text-[13.5px] font-bold leading-[1.4] tracking-[0.02em] text-[var(--muted)] max-w-[280px] sm:max-w-[250px] whitespace-normal select-none">
+                        <svg
+                          width="14"
+                          height="14"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2.2"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          aria-hidden="true"
+                          className="shrink-0 mt-[3px] opacity-80"
+                        >
+                          <rect x="4" y="11" width="16" height="10" rx="2" />
+                          <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+                        </svg>
+                        <span className="whitespace-pre-line [text-wrap:balance]">{accessNote}</span>
+                      </span>
+                    )}
+                  </div>
+                </>
+              )}
             </div>
           </div>
         </div>
