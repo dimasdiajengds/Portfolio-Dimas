@@ -5,12 +5,13 @@ import { PROFILE } from '@/data/profile';
 import { SolidSocialIcon } from '@/components/ui/SocialIcon';
 
 type TogetherPhase = 'idle' | 'drifted' | 'floating';
+type CopyToastState = 'idle' | 'copied' | 'failed';
 
 export function ContactFooterSection() {
   const { contact } = PROFILE;
   const footerRef = useRef<HTMLElement | null>(null);
   const headlineRef = useRef<HTMLHeadingElement | null>(null);
-  const [copiedPopup, setCopiedPopup] = useState(false);
+  const [toastState, setToastState] = useState<CopyToastState>('idle');
   const [togetherPhase, setTogetherPhase] = useState<TogetherPhase>('idle');
   const [reducedMotion, setReducedMotion] = useState(false);
   const timerRef = useRef<number | null>(null);
@@ -129,7 +130,9 @@ export function ContactFooterSection() {
       document.body.appendChild(textarea);
       textarea.select();
       try {
-        document.execCommand('copy');
+        copied = document.execCommand('copy');
+      } catch {
+        copied = false;
       } finally {
         document.body.removeChild(textarea);
       }
@@ -138,9 +141,9 @@ export function ContactFooterSection() {
     if (timerRef.current !== null) {
       window.clearTimeout(timerRef.current);
     }
-    setCopiedPopup(true);
+    setToastState(copied ? 'copied' : 'failed');
     timerRef.current = window.setTimeout(() => {
-      setCopiedPopup(false);
+      setToastState('idle');
       timerRef.current = null;
     }, 2800);
   };
@@ -172,6 +175,8 @@ export function ContactFooterSection() {
               <img
                 src="/assets/logo/Dark-r2-hd.png"
                 alt=""
+                width={1080}
+                height={1080}
                 loading="lazy"
                 decoding="async"
                 className="w-full h-auto object-contain brightness-105 contrast-110"
@@ -186,7 +191,8 @@ export function ContactFooterSection() {
                 {headlineTail ? (
                   <>
                     {headlinePrefix}
-                    <span className="inline-block whitespace-nowrap">
+                    <span className="sr-only">{headlineTail}</span>
+                    <span className="inline-block whitespace-nowrap" aria-hidden="true">
                       <span>to</span>
                       <span
                         className="inline-block will-change-transform transition-transform duration-[1800ms]"
@@ -242,7 +248,7 @@ export function ContactFooterSection() {
               aria-label={`Copy email ${contact.email}`}
               title={`Copy ${contact.email}`}
               className={`inline-flex items-center justify-center w-9 h-9 rounded-full transition-colors duration-200 cursor-pointer ${
-                copiedPopup ? 'text-white' : 'text-white/75 hover:text-white'
+                toastState === 'copied' ? 'text-white' : 'text-white/75 hover:text-white'
               }`}
             >
               <SolidSocialIcon id="email" size={22} />
@@ -278,26 +284,30 @@ export function ContactFooterSection() {
         </div>
       </footer>
 
-      {/* Floating Pop-Up Toast on Email Copy */}
+      {/* Floating Pop-Up Toast on Email Copy (positioned above footer bar to avoid overlapping icons) */}
       <div
         role="status"
         aria-live="polite"
-        className={`fixed bottom-6 right-4 sm:right-8 z-50 pointer-events-none transition-all duration-300 ${
-          copiedPopup
+        className={`fixed bottom-20 right-4 sm:right-9 z-50 pointer-events-none transition-all duration-300 ${
+          toastState !== 'idle'
             ? 'opacity-100 translate-y-0 scale-100'
             : 'opacity-0 translate-y-3 scale-95'
         }`}
         style={{ transitionTimingFunction: 'cubic-bezier(0.22, 1, 0.36, 1)' }}
       >
-        <div className="flex items-center gap-3 px-4 py-3 rounded-xl bg-[#141414]/95 border border-white/20 shadow-[0_14px_38px_rgba(0,0,0,0.65)] backdrop-blur-md">
+        <div className="flex items-center gap-3 px-4 py-3 rounded-xl bg-[#141414] border border-white/25 shadow-[0_14px_38px_rgba(0,0,0,0.75)]">
           <span
             aria-hidden="true"
-            className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-[var(--cobalt)] text-white text-[11px] font-bold shrink-0"
+            className={`inline-flex items-center justify-center w-5 h-5 rounded-full text-white text-[11px] font-bold shrink-0 ${
+              toastState === 'failed' ? 'bg-red-600' : 'bg-[var(--cobalt)]'
+            }`}
           >
-            ✓
+            {toastState === 'failed' ? '!' : '✓'}
           </span>
           <span className="text-[13.5px] font-semibold tracking-[-0.01em] text-white">
-            {contact.email} dimasukan ke clipboard
+            {toastState === 'failed'
+              ? `Could not copy ${contact.email}`
+              : `${contact.email} copied to clipboard`}
           </span>
         </div>
       </div>

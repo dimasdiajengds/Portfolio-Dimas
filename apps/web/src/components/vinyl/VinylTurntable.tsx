@@ -47,6 +47,7 @@ export function VinylTurntable({
   const angleRef = useRef<number>(startAngleDeg);
   const prevLandNonceRef = useRef<number>(landNonce);
   const prevProjectIdRef = useRef<string>(project.id);
+  const prevTrackProjectIdRef = useRef<string>(project.id);
   const audioRef = useRef<TurntableAudioEngine | null>(null);
   const scratchRef = useRef({
     active: false,
@@ -70,10 +71,14 @@ export function VinylTurntable({
     };
   }, []);
 
-  // Sync per-project audio track URL whenever the active project changes
+  // Sync per-project audio track URL whenever the active project changes; pause first on direct project switch
   useEffect(() => {
+    if (project.id !== prevTrackProjectIdRef.current && !incomingFlight) {
+      audioRef.current?.setPlaying(false);
+    }
+    prevTrackProjectIdRef.current = project.id;
     audioRef.current?.setTrack(project.audioSrc);
-  }, [project.audioSrc]);
+  }, [project.id, project.audioSrc, incomingFlight]);
 
   // Sync volume slider -> audio engine (controls both music & scratch SFX)
   useEffect(() => {
@@ -175,12 +180,10 @@ export function VinylTurntable({
 
   const handleTogglePlay = () => {
     if (incomingFlight) return;
-    setIsPlaying((prev) => {
-      const next = !prev;
-      setTonearmEngaged(next);
-      audioRef.current?.setPlaying(next && !isScratching);
-      return next;
-    });
+    const next = !isPlaying;
+    setIsPlaying(next);
+    setTonearmEngaged(next);
+    audioRef.current?.setPlaying(next && !isScratching);
   };
 
   // Interactive Click & Drag Forward/Backward Vinyl Scratching
